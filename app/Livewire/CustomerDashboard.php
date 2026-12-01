@@ -43,18 +43,20 @@ class CustomerDashboard extends Component
     public function cancelTicket(int $id): void
     {
         $user = Auth::user();
-        if (! $user || empty($user->phone)) {
+        if (! $user) {
             abort(403, 'Anda tidak memiliki izin untuk membatalkan tiket ini.');
         }
 
-        $app = Appointment::where('id', $id)
-            ->where('customer_phone', $user->phone)
-            ->where('status', 'pending')
-            ->first();
+        $app = Appointment::find($id);
+        if (! $app || ! $user->can('cancel', $app)) {
+            abort(403, 'Anda tidak memiliki izin untuk membatalkan tiket ini.');
+        }
 
-        if ($app) {
+        if ($app->status === 'pending') {
             $app->update(['status' => 'cancelled']);
-            session()->flash('success', 'Reservasi tiket #'.$app->ticket_number.' telah dibatalkan.');
+            $message = 'Reservasi tiket #'.$app->ticket_number.' telah dibatalkan.';
+            session()->flash('success', $message);
+            $this->dispatch('toast', type: 'success', message: $message);
         }
     }
 
@@ -69,9 +71,20 @@ class CustomerDashboard extends Component
         $pastAppointments = collect();
         $searchResults = collect();
 
-        if ($userPhone !== '') {
+        if ($user) {
+            $scopeToOwner = function ($query) use ($user, $userPhone): void {
+                $query->where('user_id', $user->id);
+
+                if ($userPhone !== '') {
+                    $query->orWhere(function ($legacy) use ($userPhone): void {
+                        $legacy->whereNull('user_id')
+                            ->where('customer_phone', $userPhone);
+                    });
+                }
+            };
+
             $activeAppointments = Appointment::with(['service', 'staff'])
-                ->where('customer_phone', $userPhone)
+                ->where($scopeToOwner)
                 ->where('booking_date', '>=', $today)
                 ->whereNotIn('status', ['cancelled', 'no_show', 'completed'])
                 ->orderBy('booking_date')
@@ -79,7 +92,7 @@ class CustomerDashboard extends Component
                 ->get();
 
             $pastAppointments = Appointment::with(['service', 'staff', 'transaction'])
-                ->where('customer_phone', $userPhone)
+                ->where($scopeToOwner)
                 ->where(function ($query) use ($today): void {
                     $query->where('booking_date', '<', $today)
                         ->orWhereIn('status', ['completed', 'cancelled', 'no_show']);
@@ -90,12 +103,14 @@ class CustomerDashboard extends Component
 
             if ($this->hasSearched && strlen(trim($this->searchQuery)) >= 2) {
                 $q = trim($this->searchQuery);
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q);
+
                 $searchResults = Appointment::with(['service', 'staff', 'transaction'])
-                    ->where('customer_phone', $userPhone)
-                    ->where(function ($filter) use ($q): void {
-                        $filter->where('ticket_number', 'like', '%'.$q.'%')
-                            ->orWhere('tracking_code', 'like', '%'.$q.'%')
-                            ->orWhere('pet_name', 'like', '%'.$q.'%');
+                    ->where($scopeToOwner)
+                    ->where(function ($filter) use ($escaped): void {
+                        $filter->where('ticket_number', 'like', '%'.$escaped.'%')
+                            ->orWhere('tracking_code', 'like', '%'.$escaped.'%')
+                            ->orWhere('pet_name', 'like', '%'.$escaped.'%');
                     })
                     ->latest()
                     ->take(10)

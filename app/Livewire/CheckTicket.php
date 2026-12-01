@@ -26,7 +26,7 @@ class CheckTicket extends Component
             'query' => 'required|string|min:5|max:40',
         ], [
             'query.required' => 'Masukkan nomor WhatsApp lengkap atau kode lacak tiket.',
-            'query.min' => 'Masukkan minimal 5 karakter (nomor WA lengkap atau kode lacak/tiket).',
+            'query.min' => 'Masukkan minimal 5 karakter (nomor WA lengkap atau kode lacak).',
         ]);
 
         RateLimiter::hit($throttleKey, 60);
@@ -39,12 +39,11 @@ class CheckTicket extends Component
 
         if ($this->hasSearched && strlen(trim($this->query)) >= 5) {
             $q = trim($this->query);
-            // Exact match prevents wildcard PII enumeration across other customers
+            // Exact match on phone or tracking_code prevents sequential ticket_number enumeration
             $appointments = Appointment::with(['service', 'staff'])
                 ->where(function ($builder) use ($q): void {
                     $builder->where('customer_phone', $q)
-                        ->orWhere('tracking_code', strtoupper($q))
-                        ->orWhere('ticket_number', strtoupper($q));
+                        ->orWhere('tracking_code', strtoupper($q));
                 })
                 ->latest()
                 ->take(10)

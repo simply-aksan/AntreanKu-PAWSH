@@ -88,7 +88,9 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app) {
             $app->update(['status' => 'serving']);
-            session()->flash('success', 'Nomor tiket #'.$app->ticket_number.' kini berstatus [SEDANG DILAYANI].');
+            $message = 'Nomor tiket #'.$app->ticket_number.' kini berstatus [SEDANG DILAYANI].';
+            session()->flash('success', $message);
+            $this->dispatch('toast', type: 'success', message: $message);
         }
     }
 
@@ -102,7 +104,9 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app) {
             $app->update(['status' => 'no_show']);
-            session()->flash('error', 'Nomor tiket #'.$app->ticket_number.' ditandai [TIDAK HADIR / NO-SHOW].');
+            $message = 'Nomor tiket #'.$app->ticket_number.' ditandai [TIDAK HADIR / NO-SHOW].';
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
         }
     }
 
@@ -116,7 +120,9 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app) {
             $app->update(['status' => 'cancelled']);
-            session()->flash('error', 'Nomor tiket #'.$app->ticket_number.' telah dibatalkan.');
+            $message = 'Nomor tiket #'.$app->ticket_number.' telah dibatalkan.';
+            session()->flash('error', $message);
+            $this->dispatch('toast', type: 'error', message: $message);
         }
     }
 
@@ -170,7 +176,9 @@ class CashierWorkstation extends Component
         $this->showPaymentModal = false;
         $this->payingAppointmentId = null;
 
-        session()->flash('success', 'Pembayaran tiket #'.$app->ticket_number.' lunas ('.strtoupper($this->payment_method).'). Status: [SELESAI].');
+        $message = 'Pembayaran tiket #'.$app->ticket_number.' lunas ('.strtoupper($this->payment_method).'). Status: [SELESAI].';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     /**
@@ -230,7 +238,9 @@ class CashierWorkstation extends Component
             'showWalkInModal',
         ]);
 
-        session()->flash('success', 'Pelanggan walk-in berhasil didaftarkan dengan tiket #'.$ticketNumber.'.');
+        $message = 'Pelanggan walk-in berhasil didaftarkan dengan tiket #'.$ticketNumber.'.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function render()

@@ -452,13 +452,6 @@
                     </div>
                 </div>
 
-                @if (session('profile_success'))
-                    <div class="p-3.5 rounded-xl border-2 border-black bg-[#A7D7C5] shadow-[3px_3px_0px_0px_#000] flex items-center gap-2.5">
-                        <x-lucide-check-circle class="w-5 h-5 text-black shrink-0 stroke-[2.5]" />
-                        <span class="font-bold text-xs text-black">{{ session('profile_success') }}</span>
-                    </div>
-                @endif
-
                 <form wire:submit.prevent="updateProfile" class="space-y-5">
                     
                     <!-- Nama Lengkap -->
@@ -599,13 +592,6 @@
                         </div>
                     </div>
                 </div>
-
-                @if (session('password_success'))
-                    <div class="p-3.5 rounded-xl border-2 border-black bg-[#A7D7C5] shadow-[3px_3px_0px_0px_#000] flex items-center gap-2.5">
-                        <x-lucide-check-circle class="w-5 h-5 text-black shrink-0 stroke-[2.5]" />
-                        <span class="font-bold text-xs text-black">{{ session('password_success') }}</span>
-                    </div>
-                @endif
 
                 <form wire:submit.prevent="updatePassword" class="space-y-4">
                     

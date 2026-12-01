@@ -104,7 +104,9 @@ class UserProfile extends Component
             ]);
         }
 
-        session()->flash('profile_success', 'Data profil Anda berhasil disimpan.');
+        $message = 'Data profil Anda berhasil disimpan.';
+        session()->flash('profile_success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function updatePassword(): void
@@ -131,7 +133,9 @@ class UserProfile extends Component
 
         $this->reset(['current_password', 'new_password', 'new_password_confirmation']);
 
-        session()->flash('password_success', 'Kata sandi berhasil diperbarui.');
+        $message = 'Kata sandi berhasil diperbarui.';
+        session()->flash('password_success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function saveAvatar(string $base64Data): void
@@ -200,7 +204,9 @@ class UserProfile extends Component
             ]);
         }
 
-        session()->flash('profile_success', 'Foto profil berhasil disimpan dan diperbarui.');
+        $message = 'Foto profil berhasil disimpan dan diperbarui.';
+        session()->flash('profile_success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function deleteAvatar(): void
@@ -222,7 +228,9 @@ class UserProfile extends Component
             ]);
         }
 
-        session()->flash('profile_success', 'Foto profil telah dihapus dan dikembalikan ke inisial nama.');
+        $message = 'Foto profil telah dihapus dan dikembalikan ke inisial nama.';
+        session()->flash('profile_success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function render()

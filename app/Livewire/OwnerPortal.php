@@ -144,7 +144,9 @@ class OwnerPortal extends Component
             'showNewServiceModal',
         ]);
 
-        session()->flash('success', 'Layanan baru berhasil ditambahkan.');
+        $message = 'Layanan baru berhasil ditambahkan.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function openEditService(int $id): void
@@ -189,7 +191,9 @@ class OwnerPortal extends Component
         $this->showEditServiceModal = false;
         $this->edit_service_id = null;
 
-        session()->flash('success', 'Layanan '.$service->name.' berhasil diperbarui.');
+        $message = 'Layanan '.$service->name.' berhasil diperbarui.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function deleteService(int $id): void
@@ -200,7 +204,9 @@ class OwnerPortal extends Component
         $name = $service->name;
         $service->delete();
 
-        session()->flash('success', 'Layanan '.$name.' berhasil dihapus.');
+        $message = 'Layanan '.$name.' berhasil dihapus.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function toggleServiceStatus(int $id): void
@@ -209,7 +215,9 @@ class OwnerPortal extends Component
 
         $service = Service::findOrFail($id);
         $service->update(['is_active' => ! $service->is_active]);
-        session()->flash('success', 'Status layanan '.$service->name.' diperbarui.');
+        $message = 'Status layanan '.$service->name.' diperbarui.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     /* ---------------- STAFF CRUD ---------------- */
@@ -262,7 +270,9 @@ class OwnerPortal extends Component
             'showNewStaffModal',
         ]);
 
-        session()->flash('success', 'Staf groomer baru berhasil didaftarkan (Kata sandi default: password).');
+        $message = 'Staf groomer baru berhasil didaftarkan (Kata sandi default: password).';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function openEditStaff(int $id): void
@@ -313,7 +323,9 @@ class OwnerPortal extends Component
         $this->showEditStaffModal = false;
         $this->edit_staff_id = null;
 
-        session()->flash('success', 'Data groomer '.$staff->nickname.' berhasil diperbarui.');
+        $message = 'Data groomer '.$staff->nickname.' berhasil diperbarui.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function deleteStaff(int $id): void
@@ -331,7 +343,9 @@ class OwnerPortal extends Component
             }
         });
 
-        session()->flash('success', 'Staf groomer '.$name.' berhasil dihapus dari sistem.');
+        $message = 'Staf groomer '.$name.' berhasil dihapus dari sistem.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function toggleStaffStatus(int $id): void
@@ -340,7 +354,9 @@ class OwnerPortal extends Component
 
         $staff = StaffProfile::findOrFail($id);
         $staff->update(['is_active' => ! $staff->is_active]);
-        session()->flash('success', 'Status groomer '.$staff->nickname.' diperbarui.');
+        $message = 'Status groomer '.$staff->nickname.' diperbarui.';
+        session()->flash('success', $message);
+        $this->dispatch('toast', type: 'success', message: $message);
     }
 
     public function render()

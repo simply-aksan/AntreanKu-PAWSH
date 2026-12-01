@@ -8,7 +8,7 @@
             Status Antrean Anda
         </h1>
         <p class="text-xs font-semibold text-stone-600">
-            Halaman ini diperbarui otomatis setiap 5 detik secara langsung dari sistem kasir.
+            Halaman ini diperbarui otomatis setiap 10 detik secara langsung dari sistem kasir.
         </p>
     </div>
 
@@ -58,7 +58,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Nomor WhatsApp:</span>
-                            <strong class="text-black font-mono font-bold">{{ $appointment->customer_phone }}</strong>
+                            <strong class="text-black font-mono font-bold">{{ $this->displayPhone }}</strong>
                         </div>
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Nama Anabul:</span>
@@ -148,14 +148,23 @@
                     </button>
                 </div>
 
-                @if ($appointment->status === 'pending')
+                @if ($this->canCancel)
                     <button 
                         type="button" 
-                        wire:click="$set('showCancelModal', true)"
+                        wire:click="openCancelModal"
                         class="px-4 py-2 rounded-xl border-2 border-black bg-[#F28482] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer"
                     >
                         <x-lucide-trash-2 class="w-4 h-4" />
                         <span>Batalkan Janji Temu</span>
+                    </button>
+                @elseif ($appointment->status === 'pending' && ! auth()->check())
+                    <button 
+                        type="button" 
+                        wire:click="redirectToLogin"
+                        class="px-4 py-2 rounded-xl border-2 border-black bg-[#FAF0CA] text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer transition-all"
+                    >
+                        <x-lucide-lock class="w-4 h-4" />
+                        <span>Masuk untuk Membatalkan</span>
                     </button>
                 @endif
             </div>
@@ -163,7 +172,7 @@
     </div>
 
     <!-- Modal Konfirmasi Batal (Alpine.js & Livewire) -->
-    @if ($showCancelModal)
+    @if ($showCancelModal && $this->canCancel)
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto" @keydown.escape.window="$wire.set('showCancelModal', false)">
             <div class="border-3 border-black rounded-2xl bg-white max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] my-auto max-h-[90vh] flex flex-col space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b-2 border-black">

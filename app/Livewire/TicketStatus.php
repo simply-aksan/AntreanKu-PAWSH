@@ -3,11 +3,14 @@
 namespace App\Livewire;
 
 use App\Models\Appointment;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class TicketStatus extends Component
 {
+    #[Locked]
     public string $tracking_code = '';
 
     public bool $showCancelModal = false;
@@ -42,16 +45,80 @@ class TicketStatus extends Component
             ->count();
     }
 
+    /**
+     * Determine whether the current authenticated user is authorized to cancel this pending ticket.
+     */
+    #[Computed]
+    public function canCancel(): bool
+    {
+        $app = $this->appointment;
+        $user = Auth::user();
+
+        if (! $app || ! $user || $app->status !== 'pending') {
+            return false;
+        }
+
+        return $user->can('cancel', $app);
+    }
+
+    /**
+     * Return full phone number for authorized viewers (owner/staff/ticket owner), otherwise masked.
+     */
+    #[Computed]
+    public function displayPhone(): string
+    {
+        $app = $this->appointment;
+        if (! $app) {
+            return '';
+        }
+
+        $user = Auth::user();
+        if ($user && $user->can('viewSensitiveDetails', $app)) {
+            return (string) $app->customer_phone;
+        }
+
+        return $app->masked_phone;
+    }
+
+    public function openCancelModal(): void
+    {
+        if (! $this->canCancel) {
+            abort(403, 'Anda tidak memiliki izin untuk membatalkan tiket ini.');
+        }
+
+        $this->showCancelModal = true;
+    }
+
+    public function redirectToLogin()
+    {
+        session()->put('url.intended', route('ticket-status', ['tracking_code' => $this->tracking_code]));
+        session()->flash('warning', 'Silakan masuk sebagai pemilik tiket untuk mengelola atau membatalkan reservasi.');
+
+        return $this->redirect(route('login'), navigate: true);
+    }
+
     public function cancelAppointment(): void
     {
         $app = $this->appointment;
-        if ($app && $app->status === 'pending') {
+        if (! $app) {
+            abort(404, 'Tiket reservasi tidak ditemukan.');
+        }
+
+        $user = Auth::user();
+        if (! $user || ! $user->can('cancel', $app)) {
+            abort(403, 'Anda tidak memiliki izin untuk membatalkan tiket ini.');
+        }
+
+        if ($app->status === 'pending') {
             $app->update([
                 'status' => 'cancelled',
             ]);
-            unset($this->appointment, $this->queuesAheadCount);
+            unset($this->appointment, $this->queuesAheadCount, $this->canCancel);
             $this->showCancelModal = false;
-            session()->flash('success', 'Reservasi tiket #'.$app->ticket_number.' telah berhasil dibatalkan. Slot jam kini terbuka kembali.');
+
+            $message = 'Reservasi tiket #'.$app->ticket_number.' telah berhasil dibatalkan. Slot jam kini terbuka kembali.';
+            session()->flash('success', $message);
+            $this->dispatch('toast', type: 'success', message: $message);
         }
     }
 

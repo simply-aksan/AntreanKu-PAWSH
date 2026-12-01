@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
+    'user_id',
     'ticket_number',
     'tracking_code',
     'customer_name',
@@ -37,6 +38,11 @@ class Appointment extends Model
         ];
     }
 
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function staff(): BelongsTo
     {
         return $this->belongsTo(StaffProfile::class, 'staff_id');
@@ -50,6 +56,18 @@ class Appointment extends Model
     public function transaction(): HasOne
     {
         return $this->hasOne(Transaction::class);
+    }
+
+    public function getMaskedPhoneAttribute(): string
+    {
+        $phone = trim((string) $this->customer_phone);
+        $len = strlen($phone);
+
+        if ($len >= 8) {
+            return substr($phone, 0, 4).str_repeat('*', $len - 7).substr($phone, -3);
+        }
+
+        return '****';
     }
 
     public function getStatusLabelAttribute(): string

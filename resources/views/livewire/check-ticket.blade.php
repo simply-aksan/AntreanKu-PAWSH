@@ -7,7 +7,7 @@
             Cari & Periksa Status Tiket
         </h1>
         <p class="text-xs font-semibold text-stone-600 max-w-md mx-auto">
-            Masukkan nomor WhatsApp atau kode tiket yang Anda gunakan saat melakukan reservasi.
+            Masukkan nomor WhatsApp lengkap atau kode lacak tiket (TRK-...) yang Anda terima saat melakukan reservasi.
         </p>
     </div>
 
@@ -19,7 +19,7 @@
                     <input 
                         type="text" 
                         wire:model="query" 
-                        placeholder="Ketik Nomor WA (cth: 081234567890) atau No Tiket (cth: PAW-01)"
+                        placeholder="Nomor WA lengkap (cth: 081234567890) atau Kode Lacak (cth: TRK-XXXXXXXX)"
                         class="w-full text-sm font-bold px-4 py-3 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                     >
                 </div>

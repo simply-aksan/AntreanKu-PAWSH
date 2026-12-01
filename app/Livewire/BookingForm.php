@@ -244,6 +244,7 @@ class BookingForm extends Component
             $trackingCode = 'TRK-'.strtoupper(Str::random(10));
 
             return Appointment::create([
+                'user_id' => Auth::id(),
                 'ticket_number' => $ticketNumber,
                 'tracking_code' => $trackingCode,
                 'customer_name' => trim($this->customer_name),

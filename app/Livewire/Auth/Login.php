@@ -74,7 +74,7 @@ class Login extends Component
         session()->flash('success', 'Selamat datang kembali, '.$user->name.'!');
 
         $intended = session()->pull('url.intended');
-        if ($intended && str_starts_with($intended, url('/'))) {
+        if ($this->isSafeRedirectUrl($intended)) {
             return $this->redirect($intended, navigate: true);
         }
 
@@ -87,6 +87,25 @@ class Login extends Component
         }
 
         return $this->redirect(route('customer-dashboard'), navigate: true);
+    }
+
+    private function isSafeRedirectUrl(?string $url): bool
+    {
+        if (empty($url)) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_starts_with($url, '/\\')) {
+            return true;
+        }
+
+        $targetHost = parse_url($url, PHP_URL_HOST);
+        $targetScheme = parse_url($url, PHP_URL_SCHEME);
+        $appHost = parse_url(url('/'), PHP_URL_HOST);
+
+        return in_array($targetScheme, ['http', 'https'], true)
+            && is_string($targetHost)
+            && strcasecmp($targetHost, (string) $appHost) === 0;
     }
 
     public function fillCredentials(string $login, string $password = 'password'): void

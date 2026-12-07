@@ -32,15 +32,15 @@
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-4 max-w-lg">
                     <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#D8F3DC] shadow-[2px_2px_0px_0px_#121212] text-center">
                         <span class="font-display font-black text-lg sm:text-xl text-[#2D6A4F] block">30 Mnt</span>
-                        <span class="text-[9px] sm:text-[10px] font-bold text-black uppercase tracking-wider block">Slot Terukur</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Slot Terukur</span>
                     </div>
                     <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#BEE1E6] shadow-[2px_2px_0px_0px_#121212] text-center">
                         <span class="font-display font-black text-lg sm:text-xl text-black block">100%</span>
-                        <span class="text-[9px] sm:text-[10px] font-bold text-black uppercase tracking-wider block">Anti Bentrok</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Anti Bentrok</span>
                     </div>
                     <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] text-center">
                         <span class="font-display font-black text-lg sm:text-xl text-[#2D6A4F] block">Live</span>
-                        <span class="text-[9px] sm:text-[10px] font-bold text-black uppercase tracking-wider block">Tracking Tiket</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Tracking Tiket</span>
                     </div>
                 </div>
             </div>
@@ -73,11 +73,11 @@
                         >
                         </model-viewer>
                         <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                            <span class="px-2.5 py-1 rounded-md border border-black bg-white text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1">
+                            <span class="px-2.5 py-1 rounded-md border border-black bg-white text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1">
                                 <x-lucide-dog class="w-3 h-3 text-[#2D6A4F]" />
                                 <span>Corgi Mascot 3D</span>
                             </span>
-                            <span class="px-2 py-0.5 rounded border border-black bg-[#FFBA08] text-[9px] font-bold text-black shadow-[1px_1px_0px_0px_#000]">
+                            <span class="px-2 py-0.5 rounded border border-black bg-[#FFBA08] text-[11px] font-bold text-black shadow-[1px_1px_0px_0px_#000]">
                                 Sentuh & Putar Model
                             </span>
                         </div>
@@ -86,7 +86,7 @@
                     <!-- Live Queue Today Teaser (Botanical Palette) -->
                     <div class="border-2 border-black rounded-xl p-3.5 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] font-black uppercase tracking-wider text-[#2D6A4F] block">Status Antrean Hari Ini:</span>
+                            <span class="text-[11px] font-black uppercase tracking-wider text-[#2D6A4F] block">Status Antrean Hari Ini:</span>
                             <span class="font-display font-black text-sm text-black">
                                 {{ $servingAppointment ? 'Sedang Dilayani: #' . $servingAppointment->ticket_number . ' (' . $servingAppointment->pet_name . ')' : 'Semua Antrean Lancar' }}
                             </span>
@@ -138,6 +138,10 @@
                                     <x-lucide-scissors class="w-6 h-6 text-black stroke-[2.5]" />
                                 @elseif($service->icon === 'sparkles')
                                     <x-lucide-sparkles class="w-6 h-6 text-black stroke-[2.5]" />
+                                @elseif($service->icon === 'heart')
+                                    <x-lucide-heart class="w-6 h-6 text-black stroke-[2.5]" />
+                                @elseif($service->icon === 'paw-print')
+                                    <x-lucide-paw-print class="w-6 h-6 text-black stroke-[2.5]" />
                                 @else
                                     <x-lucide-dog class="w-6 h-6 text-black stroke-[2.5]" />
                                 @endif
@@ -157,7 +161,7 @@
 
                     <div class="pt-4 border-t-2 border-black space-y-3">
                         <div class="flex items-baseline justify-between">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Tarif Layanan:</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Tarif Layanan:</span>
                             <span class="font-display font-black text-xl text-black">
                                 Rp {{ number_format($service->price, 0, ',', '.') }}
                             </span>
@@ -197,15 +201,15 @@
                             @endif
                         </div>
                         <div class="min-w-0">
-                            <h4 class="font-display font-black text-lg text-black truncate">{{ $staff->nickname }}</h4>
-                            <span class="text-[11px] font-bold text-stone-700 block truncate">{{ $staff->title }}</span>
+                            <h3 class="font-display font-black text-lg text-black truncate">{{ $staff->nickname }}</h3>
+                            <span class="text-xs font-bold text-stone-700 block truncate">{{ $staff->title }}</span>
                         </div>
                     </div>
-                    <p class="text-xs font-semibold text-stone-600 leading-relaxed pt-2 border-t-2 border-stone-200">
+                    <p class="text-xs font-semibold text-stone-700 leading-relaxed pt-2 border-t-2 border-stone-200">
                         {{ $staff->bio }}
                     </p>
                     <div class="pt-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-black bg-[#D8F3DC] text-[10px] font-black uppercase tracking-wider text-black">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-black bg-[#D8F3DC] text-xs font-black uppercase tracking-wider text-black">
                             <span class="w-2 h-2 rounded-full bg-[#2D6A4F]"></span>
                             <span>Siap Melayani Hari Ini</span>
                         </span>
@@ -227,7 +231,7 @@
                 <span class="inline-block px-3 py-1 rounded-md border-2 border-black bg-[#FFBA08] text-black font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000]">
                     Alur Reservasi Mudah
                 </span>
-                <h3 class="font-display text-3xl font-black text-[#FDFBF7]">3 Langkah Praktis Ambil Antrean</h3>
+                <h2 class="font-display text-3xl font-black text-[#FDFBF7]">3 Langkah Praktis Ambil Antrean</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
@@ -235,8 +239,8 @@
                     <div class="w-9 h-9 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-sm flex items-center justify-center shadow-[2px_2px_0px_0px_#000]">
                         01
                     </div>
-                    <h4 class="font-display font-black text-base text-black">Pilih Layanan & Groomer</h4>
-                    <p class="text-xs font-semibold text-stone-600 leading-relaxed">
+                    <h3 class="font-display font-black text-base text-black">Pilih Layanan &amp; Groomer</h3>
+                    <p class="text-xs font-semibold text-stone-700 leading-relaxed">
                         Tentukan jenis perawatan untuk anabulmu dan pilih groomer yang Anda percaya.
                     </p>
                 </div>
@@ -245,8 +249,8 @@
                     <div class="w-9 h-9 rounded-xl border-2 border-black bg-[#A7D7C5] text-black font-display font-black text-sm flex items-center justify-center shadow-[2px_2px_0px_0px_#000]">
                         02
                     </div>
-                    <h4 class="font-display font-black text-base text-black">Pilih Slot Jam Pintar</h4>
-                    <p class="text-xs font-semibold text-stone-600 leading-relaxed">
+                    <h3 class="font-display font-black text-base text-black">Pilih Slot Jam Pintar</h3>
+                    <p class="text-xs font-semibold text-stone-700 leading-relaxed">
                         Sistem otomatis memeriksa jadwal kosong. Jam yang sudah dipesan orang lain terkunci otomatis.
                     </p>
                 </div>
@@ -255,8 +259,8 @@
                     <div class="w-9 h-9 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-sm flex items-center justify-center shadow-[2px_2px_0px_0px_#000]">
                         03
                     </div>
-                    <h4 class="font-display font-black text-base text-black">Dapatkan E-Tiket Digital</h4>
-                    <p class="text-xs font-semibold text-stone-600 leading-relaxed">
+                    <h3 class="font-display font-black text-base text-black">Dapatkan E-Tiket Digital</h3>
+                    <p class="text-xs font-semibold text-stone-700 leading-relaxed">
                         Simpan nomor tiket unik Anda. Pantau status antrean secara langsung dari perangkat Anda.
                     </p>
                 </div>

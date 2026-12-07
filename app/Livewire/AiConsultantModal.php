@@ -45,7 +45,7 @@ class AiConsultantModal extends Component
 
     public function askAi(GeminiConsultantService $consultant): void
     {
-        $throttleKey = 'ai-consult:'.request()->ip();
+        $throttleKey = 'ai-consult:'.hash('sha256', (string) request()->ip());
         if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             $this->addError('petQuery', 'Batas permintaan AI tercapai. Silakan tunggu '.$seconds.' detik.');
@@ -74,13 +74,14 @@ class AiConsultantModal extends Component
 
     public function applyAndBook()
     {
-        if (! empty($this->result['recommended_service_id'])) {
-            $this->isOpen = false;
+        $this->isOpen = false;
 
-            return $this->redirect(route('booking', ['service' => (int) $this->result['recommended_service_id']]), navigate: true);
-        }
+        $params = array_filter([
+            'service' => ! empty($this->result['recommended_service_id']) ? (int) $this->result['recommended_service_id'] : null,
+            'staff' => ! empty($this->result['recommended_staff_id']) ? (int) $this->result['recommended_staff_id'] : null,
+        ]);
 
-        return $this->redirect(route('booking'), navigate: true);
+        return $this->redirect(route('booking', $params), navigate: true);
     }
 
     public function render()

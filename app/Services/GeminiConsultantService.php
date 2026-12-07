@@ -51,7 +51,7 @@ class GeminiConsultantService
             return $this->getEmptyFallback();
         }
 
-        $apiKey = config('services.gemini.api_key') ?: env('GEMINI_API_KEY');
+        $apiKey = (string) config('services.gemini.api_key', '');
 
         if (! empty($apiKey)) {
             try {
@@ -251,8 +251,8 @@ Daftar Groomer Bertugas:
                 'recommended_service_id' => $matchedService->id,
                 'recommended_service_name' => $matchedService->name,
                 'recommended_service_price' => (int) $matchedService->price,
-                'recommended_staff_id' => $matchedStaff->id,
-                'recommended_staff_name' => $matchedStaff->nickname,
+                'recommended_staff_id' => $matchedStaff?->id ?? 0,
+                'recommended_staff_name' => $matchedStaff?->nickname ?? 'Groomer Berpengalaman',
                 'reasoning' => 'Paket terapi mandi obat khusus kami membasmi parasit hingga ke pangkal kulit serta mencegah iritasi lebih luas dengan pengawasan groomer spesialis.',
                 'home_care_tip' => 'Cuci alas tidur anabul dengan air hangat dan hindari membiarkan anabul berada di tempat yang lembap.',
                 'source' => 'PAWSH! AI Engine',
@@ -269,8 +269,8 @@ Daftar Groomer Bertugas:
                 'recommended_service_id' => $matchedService->id,
                 'recommended_service_name' => $matchedService->name,
                 'recommended_service_price' => (int) $matchedService->price,
-                'recommended_staff_id' => $matchedStaff->id,
-                'recommended_staff_name' => $matchedStaff->nickname,
+                'recommended_staff_id' => $matchedStaff?->id ?? 0,
+                'recommended_staff_name' => $matchedStaff?->nickname ?? 'Groomer Berpengalaman',
                 'reasoning' => 'Layanan Full Grooming mencakup detangling, pembersihan telinga menyeluruh, serta penataan gaya bulu rapi tanpa menimbulkan stres pada anabul.',
                 'home_care_tip' => 'Gunakan sisir slicker secara perlahan setiap dua hari sekali mulai dari bagian ujung bulu ke arah pangkal.',
                 'source' => 'PAWSH! AI Engine',
@@ -287,8 +287,8 @@ Daftar Groomer Bertugas:
                 'recommended_service_id' => $matchedService->id,
                 'recommended_service_name' => $matchedService->name,
                 'recommended_service_price' => (int) $matchedService->price,
-                'recommended_staff_id' => $matchedStaff->id,
-                'recommended_staff_name' => $matchedStaff->nickname,
+                'recommended_staff_id' => $matchedStaff?->id ?? 0,
+                'recommended_staff_name' => $matchedStaff?->nickname ?? 'Groomer Berpengalaman',
                 'reasoning' => 'Kombinasi shampoo organik hypoallergenic dan teknik pemijatan lembut oleh spesialis kucing akan mengembalikan kilau alami bulu.',
                 'home_care_tip' => 'Berikan minyak ikan (omega-3) pada pakan untuk memperkuat akar bulu dan mengurangi kerontokan musiman.',
                 'source' => 'PAWSH! AI Engine',
@@ -304,8 +304,8 @@ Daftar Groomer Bertugas:
             'recommended_service_id' => $defaultService->id,
             'recommended_service_name' => $defaultService->name,
             'recommended_service_price' => (int) $defaultService->price,
-            'recommended_staff_id' => $defaultStaff->id,
-            'recommended_staff_name' => $defaultStaff->nickname,
+            'recommended_staff_id' => $defaultStaff?->id ?? 0,
+            'recommended_staff_name' => $defaultStaff?->nickname ?? 'Groomer Berpengalaman',
             'reasoning' => 'Paket Basic Fresh Bath sangat tepat untuk menjaga kesegaran tubuh, membasmi aroma tidak sedap, dan membersihkan area sensitif telinga & kuku.',
             'home_care_tip' => 'Pastikan telinga anabul selalu kering setelah beraktivitas dan jaga kebersihan kandang/tempat tidur.',
             'source' => 'PAWSH! AI Engine',

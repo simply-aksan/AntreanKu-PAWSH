@@ -55,7 +55,7 @@
                             <h2 class="font-display font-black text-xl text-black">Langkah 1: Pilih Perawatan</h2>
                         </div>
                         @error('service_id')
-                            <span class="text-xs font-bold text-[#F28482]">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -78,7 +78,7 @@
                                     </div>
                                 </div>
                                 <div class="mt-4 pt-2 border-t border-black/20 flex items-center justify-between text-xs font-black">
-                                    <span class="px-2 py-0.5 rounded border border-black bg-white text-[10px] uppercase">
+                                    <span class="px-2 py-0.5 rounded border border-black bg-white text-[11px] uppercase">
                                         {{ $service->duration_minutes }} Menit
                                     </span>
                                     <span class="font-display text-sm text-black">
@@ -98,7 +98,7 @@
                             <h2 class="font-display font-black text-xl text-black">Pilih Groomer yang Bertugas</h2>
                         </div>
                         @error('staff_id')
-                            <span class="text-xs font-bold text-[#F28482]">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -118,8 +118,8 @@
                                         @endif
                                     </div>
                                     <div class="min-w-0">
-                                        <h4 class="font-display font-black text-sm text-black truncate">{{ $staff->nickname }}</h4>
-                                        <span class="text-[10px] font-bold text-stone-700 block truncate">{{ $staff->title }}</span>
+                                        <h3 class="font-display font-black text-sm text-black truncate">{{ $staff->nickname }}</h3>
+                                        <span class="text-xs font-bold text-stone-700 block truncate">{{ $staff->title }}</span>
                                     </div>
                                 </div>
                             </button>
@@ -154,30 +154,31 @@
 
                 <!-- Date Picker -->
                 <div class="space-y-2 max-w-xs">
-                    <label class="block font-bold uppercase tracking-wider text-black text-xs">Pilih Tanggal Reservasi</label>
-                    <input 
-                        type="date" 
-                        wire:model.live="booking_date" 
+                    <label for="booking-date" class="block font-bold uppercase tracking-wider text-black text-xs">Pilih Tanggal Reservasi</label>
+                    <input
+                        id="booking-date"
+                        type="date"
+                        wire:model.live="booking_date"
                         min="{{ date('Y-m-d') }}"
                         class="w-full text-sm font-bold px-4 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                     >
                     @error('booking_date')
-                        <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                        <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <!-- Time Slot Grid -->
                 <div class="space-y-3 pt-4 border-t-2 border-black">
-                    <div class="flex items-center justify-between">
-                        <label class="font-bold uppercase tracking-wider text-black text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold uppercase tracking-wider text-black text-xs">
                             Pilih Slot Jam (Interval 30 Menit)
-                        </label>
-                        <div class="flex items-center gap-3 text-[10px] font-bold">
+                        </span>
+                        <div class="flex items-center gap-3 text-xs font-bold">
                             <span class="flex items-center gap-1.5">
                                 <span class="w-3 h-3 rounded border border-black bg-[#A7D7C5]"></span> Tersedia
                             </span>
                             <span class="flex items-center gap-1.5">
-                                <span class="w-3 h-3 rounded border border-stone-400 bg-stone-200"></span> Penuh/Booked
+                                <span class="w-3 h-3 rounded border border-stone-400 bg-stone-200"></span> Penuh / Lewat
                             </span>
                         </div>
                     </div>
@@ -191,17 +192,22 @@
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                         @foreach ($this->timeSlots as $slot)
                             @if ($slot['is_available'])
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     wire:click="selectSlot('{{ $slot['time'] }}')"
-                                    class="py-2.5 px-3 rounded-xl border-2 border-black font-display font-black text-xs text-center transition-all cursor-pointer {{ $time_slot === $slot['time'] ? 'bg-[#2D6A4F] text-[#FFBA08] shadow-[3px_3px_0px_0px_#000]' : 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#D8F3DC] hover:translate-x-[-1px] hover:translate-y-[-1px]' }}"
+                                    class="min-h-[44px] py-2.5 px-3 rounded-xl border-2 border-black font-display font-black text-xs text-center transition-all cursor-pointer {{ $time_slot === $slot['time'] ? 'bg-[#2D6A4F] text-[#FFBA08] shadow-[3px_3px_0px_0px_#000]' : 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#D8F3DC] hover:translate-x-[-1px] hover:translate-y-[-1px]' }}"
                                 >
                                     {{ $slot['time'] }}
                                 </button>
                             @else
-                                <div class="py-2.5 px-3 rounded-xl border-2 border-stone-400 bg-stone-200 font-display font-bold text-xs text-stone-500 text-center cursor-not-allowed">
+                                <button
+                                    type="button"
+                                    disabled
+                                    aria-label="Slot {{ $slot['time'] }} tidak tersedia"
+                                    class="min-h-[44px] py-2.5 px-3 rounded-xl border-2 border-stone-400 bg-stone-200 font-display font-bold text-xs text-stone-600 text-center cursor-not-allowed"
+                                >
                                     <span class="line-through">{{ $slot['time'] }}</span>
-                                </div>
+                                </button>
                             @endif
                         @endforeach
                     </div>
@@ -255,23 +261,23 @@
                 <!-- Recap Summary Card (Soft Sage & Honey) -->
                 <div class="border-2 border-black rounded-2xl p-4 bg-[#FAF0CA] shadow-[3px_3px_0px_0px_#000] grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
                     <div>
-                        <span class="text-[10px] font-bold text-[#2D6A4F] uppercase block">Layanan:</span>
+                        <span class="text-[11px] font-bold text-[#2D6A4F] uppercase block">Layanan:</span>
                         <strong class="font-black text-black">{{ $selectedService?->name }}</strong>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold text-[#2D6A4F] uppercase block">Tarif & Durasi:</span>
+                        <span class="text-[11px] font-bold text-[#2D6A4F] uppercase block">Tarif &amp; Durasi:</span>
                         <strong class="font-black text-[#2D6A4F]">Rp {{ number_format($selectedService?->price ?? 0, 0, ',', '.') }} ({{ $selectedService?->duration_minutes ?? 30 }}m)</strong>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold text-[#2D6A4F] uppercase block">Groomer:</span>
+                        <span class="text-[11px] font-bold text-[#2D6A4F] uppercase block">Groomer:</span>
                         <strong class="font-black text-black">{{ $selectedStaff?->nickname }}</strong>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold text-[#2D6A4F] uppercase block">Tanggal:</span>
+                        <span class="text-[11px] font-bold text-[#2D6A4F] uppercase block">Tanggal:</span>
                         <strong class="font-black text-black">{{ date('d M Y', strtotime($booking_date)) }}</strong>
                     </div>
                     <div>
-                        <span class="text-[10px] font-bold text-[#2D6A4F] uppercase block">Jam Slot:</span>
+                        <span class="text-[11px] font-bold text-[#2D6A4F] uppercase block">Jam Slot:</span>
                         <strong class="font-black text-black">{{ $time_slot }} WIB</strong>
                     </div>
                 </div>
@@ -280,58 +286,62 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <!-- Nama Pemilik -->
                     <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Nama Pemilik (Customer) <span class="text-[#F28482]">*</span>
+                        <label for="booking-customer-name" class="block font-bold uppercase tracking-wider text-black text-xs">
+                            Nama Pemilik (Customer) <span class="text-red-700">*</span>
                         </label>
-                        <input 
-                            type="text" 
+                        <input
+                            id="booking-customer-name"
+                            type="text"
                             wire:model="customer_name"
                             placeholder="Contoh: Budi Santoso"
                             class="w-full text-sm font-medium px-4 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                         >
                         @error('customer_name')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                         @enderror
                     </div>
 
                     <!-- Nomor WhatsApp -->
                     <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Nomor WhatsApp / HP <span class="text-[#F28482]">*</span>
+                        <label for="booking-customer-phone" class="block font-bold uppercase tracking-wider text-black text-xs">
+                            Nomor WhatsApp / HP <span class="text-red-700">*</span>
                         </label>
-                        <input 
-                            type="text" 
+                        <input
+                            id="booking-customer-phone"
+                            type="tel"
                             wire:model="customer_phone"
                             placeholder="Contoh: 081234567890"
                             class="w-full text-sm font-medium px-4 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                         >
                         @error('customer_phone')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                         @enderror
                     </div>
 
                     <!-- Nama Anabul -->
                     <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Nama Anabul (Pet) <span class="text-[#F28482]">*</span>
+                        <label for="booking-pet-name" class="block font-bold uppercase tracking-wider text-black text-xs">
+                            Nama Anabul (Pet) <span class="text-red-700">*</span>
                         </label>
-                        <input 
-                            type="text" 
+                        <input
+                            id="booking-pet-name"
+                            type="text"
                             wire:model="pet_name"
                             placeholder="Contoh: Milo / Chiko / Si Oyen"
                             class="w-full text-sm font-medium px-4 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                         >
                         @error('pet_name')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                         @enderror
                     </div>
 
                     <!-- Jenis Hewan -->
                     <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Jenis Anabul <span class="text-[#F28482]">*</span>
+                        <label for="booking-pet-type" class="block font-bold uppercase tracking-wider text-black text-xs">
+                            Jenis Anabul <span class="text-red-700">*</span>
                         </label>
-                        <select 
+                        <select
+                            id="booking-pet-type"
                             wire:model="pet_type"
                             class="w-full text-sm font-bold px-4 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                         >
@@ -341,17 +351,18 @@
                             <option value="Lainnya">Lainnya</option>
                         </select>
                         @error('pet_type')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                         @enderror
                     </div>
                 </div>
 
                 <!-- Catatan Khusus -->
                 <div class="space-y-1.5">
-                    <label class="block font-bold uppercase tracking-wider text-black text-xs">
+                    <label for="booking-notes" class="block font-bold uppercase tracking-wider text-black text-xs">
                         Catatan Khusus Groomer (Opsional)
                     </label>
-                    <textarea 
+                    <textarea
+                        id="booking-notes"
                         wire:model="notes"
                         rows="3"
                         placeholder="Contoh: Ada sedikit jamur di telinga, anabul takut suara blower kencang, dsb."

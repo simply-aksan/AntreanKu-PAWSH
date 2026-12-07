@@ -2,10 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\StaffProfile;
-use Carbon\Carbon;
+use App\Services\AppointmentSlotService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,17 +15,7 @@ use Livewire\Component;
 
 class BookingForm extends Component
 {
-    /**
-     * Official 30-minute studio operating slots.
-     *
-     * @var array<int, string>
-     */
-    private const TIME_SLOTS = [
-        '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-        '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
-        '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
-        '18:00', '18:30', '19:00', '19:30', '20:00', '20:30',
-    ];
+    use NormalizesPhoneNumber;
 
     public ?int $service_id = null;
 
@@ -52,12 +43,12 @@ class BookingForm extends Component
     protected function rules(): array
     {
         return [
-            'service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)],
-            'staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)],
+            'service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
-            'time_slot' => ['required', 'string', Rule::in(self::TIME_SLOTS)],
+            'time_slot' => ['required', 'string', Rule::in(AppointmentSlotService::TIME_SLOTS)],
             'customer_name' => ['required', 'string', 'min:3', 'max:100'],
-            'customer_phone' => ['required', 'string', 'min:9', 'max:20'],
+            'customer_phone' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9]{9,15}$/'],
             'pet_name' => ['required', 'string', 'min:2', 'max:50'],
             'pet_type' => ['required', 'string', 'in:Kucing,Anjing Kecil,Kelinci,Lainnya'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -81,17 +72,21 @@ class BookingForm extends Component
             'customer_name.required' => 'Nama pemilik wajib diisi.',
             'customer_name.min' => 'Nama pemilik minimal 3 karakter.',
             'customer_phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
+            'customer_phone.regex' => 'Format nomor WhatsApp tidak valid (contoh: 081234567890).',
             'pet_name.required' => 'Nama anabul wajib diisi.',
             'pet_type.required' => 'Pilih jenis anabul Anda.',
         ];
     }
 
-    public function mount()
+    public function mount(AppointmentSlotService $slotService)
     {
         if (! Auth::check()) {
-            $intended = request()->has('service')
-                ? route('booking', ['service' => (int) request()->query('service')])
-                : route('booking');
+            $queryParams = array_filter([
+                'service' => request()->filled('service') ? (int) request()->query('service') : null,
+                'staff' => request()->filled('staff') ? (int) request()->query('staff') : null,
+            ]);
+
+            $intended = ! empty($queryParams) ? route('booking', $queryParams) : route('booking');
 
             session()->put('url.intended', $intended);
             session()->flash('warning', 'Silakan masuk atau daftar terlebih dahulu untuk memesan tiket antrean.');
@@ -99,7 +94,7 @@ class BookingForm extends Component
             return $this->redirect(route('login'), navigate: true);
         }
 
-        $this->booking_date = Carbon::today()->format('Y-m-d');
+        $this->booking_date = $slotService->getDefaultBookingDate();
 
         if (Auth::user()->role === 'customer') {
             $this->customer_name = Auth::user()->name;
@@ -107,10 +102,18 @@ class BookingForm extends Component
         }
 
         // Auto select service from query string if available
-        if (request()->has('service')) {
+        if (request()->filled('service')) {
             $service = Service::where('id', (int) request()->query('service'))->where('is_active', true)->first();
             if ($service) {
                 $this->service_id = $service->id;
+            }
+        }
+
+        // Auto select staff from query string (e.g. from AI Consultant recommendation)
+        if (request()->filled('staff')) {
+            $staff = StaffProfile::where('id', (int) request()->query('staff'))->where('is_active', true)->first();
+            if ($staff) {
+                $this->staff_id = $staff->id;
             }
         }
 
@@ -126,27 +129,43 @@ class BookingForm extends Component
     public function selectService(int $id): void
     {
         $this->service_id = $id;
+        $this->time_slot = '';
     }
 
     public function selectStaff(int $id): void
     {
         $this->staff_id = $id;
-        $this->time_slot = ''; // Reset slot selection when staff changes
+        $this->time_slot = '';
+    }
+
+    public function updatedBookingDate(): void
+    {
+        $this->time_slot = '';
     }
 
     public function selectSlot(string $slot): void
     {
-        if (in_array($slot, self::TIME_SLOTS, true)) {
-            $this->time_slot = $slot;
+        $slotService = app(AppointmentSlotService::class);
+        if (! $slotService->isValidSlot($slot)) {
+            return;
         }
+
+        if ($this->booking_date && $slotService->isPastSlot($this->booking_date, $slot)) {
+            $this->addError('time_slot', 'Slot jam tersebut sudah terlewat untuk hari ini.');
+
+            return;
+        }
+
+        $this->resetErrorBag('time_slot');
+        $this->time_slot = $slot;
     }
 
     public function nextStep(): void
     {
         if ($this->currentStep === 1) {
             $this->validate([
-                'service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)],
-                'staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)],
+                'service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)->whereNull('deleted_at')],
+                'staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)->whereNull('deleted_at')],
             ], $this->messages());
             $this->currentStep = 2;
 
@@ -156,8 +175,29 @@ class BookingForm extends Component
         if ($this->currentStep === 2) {
             $this->validate([
                 'booking_date' => ['required', 'date', 'after_or_equal:today'],
-                'time_slot' => ['required', 'string', Rule::in(self::TIME_SLOTS)],
+                'time_slot' => ['required', 'string', Rule::in(AppointmentSlotService::TIME_SLOTS)],
             ], $this->messages());
+
+            $slotService = app(AppointmentSlotService::class);
+            if ($slotService->isPastSlot($this->booking_date, $this->time_slot)) {
+                $this->addError('time_slot', 'Slot jam tersebut sudah terlewat untuk hari ini. Silakan pilih slot lainnya.');
+
+                return;
+            }
+
+            $duration = (int) (Service::whereKey($this->service_id)->value('duration_minutes') ?? 30);
+            if (empty($slotService->getCoveredSlots($this->time_slot, $duration))) {
+                $this->addError('time_slot', 'Durasi layanan melebihi jam operasional studio (21:00 WIB). Pilih slot lebih awal.');
+
+                return;
+            }
+
+            if ($slotService->hasConflict((int) $this->staff_id, $this->booking_date, $this->time_slot, $duration, lockForUpdate: false)) {
+                $this->addError('time_slot', 'Maaf, slot jam ini bertabrakan dengan jadwal lain yang sudah dipesan.');
+
+                return;
+            }
+
             $this->currentStep = 3;
 
             return;
@@ -193,9 +233,9 @@ class BookingForm extends Component
     }
 
     /**
-     * Compute available 30-minute time slots for the chosen staff & date.
+     * Compute available 30-minute time slots for the chosen staff, date, and service duration.
      *
-     * @return array<int, array{time: string, is_available: bool}>
+     * @return array<int, array{time: string, is_available: bool, reason: ?string}>
      */
     public function getTimeSlotsProperty(): array
     {
@@ -203,56 +243,69 @@ class BookingForm extends Component
             return [];
         }
 
-        $bookedSlots = Appointment::whereDate('booking_date', $this->booking_date)
-            ->where('staff_id', $this->staff_id)
-            ->whereNotIn('status', ['cancelled', 'no_show'])
-            ->pluck('time_slot')
-            ->toArray();
+        $duration = (int) (Service::whereKey($this->service_id)->value('duration_minutes') ?? 30);
 
-        $result = [];
-        foreach (self::TIME_SLOTS as $slot) {
-            $result[] = [
-                'time' => $slot,
-                'is_available' => ! in_array($slot, $bookedSlots, true),
-            ];
-        }
-
-        return $result;
+        return app(AppointmentSlotService::class)->getSlotAvailability(
+            staffId: (int) $this->staff_id,
+            bookingDate: $this->booking_date,
+            durationMinutes: $duration,
+            allowPastSlots: false
+        );
     }
 
     public function submitBooking()
     {
         abort_unless(Auth::check(), 401);
 
+        $this->customer_phone = $this->normalizePhone($this->customer_phone);
+        $this->customer_name = trim($this->customer_name);
+        $this->pet_name = trim($this->pet_name);
+
         $this->validate();
 
-        $appointment = DB::transaction(function (): ?Appointment {
-            // Atomic Anti Double-Booking Check with row lock
-            $isAlreadyBooked = Appointment::whereDate('booking_date', $this->booking_date)
-                ->where('staff_id', $this->staff_id)
-                ->where('time_slot', $this->time_slot)
-                ->whereNotIn('status', ['cancelled', 'no_show'])
-                ->lockForUpdate()
-                ->exists();
+        $slotService = app(AppointmentSlotService::class);
+        if ($slotService->isPastSlot($this->booking_date, $this->time_slot)) {
+            $this->addError('time_slot', 'Slot jam tersebut sudah terlewat untuk hari ini. Silakan pilih slot lainnya.');
+            $this->currentStep = 2;
 
-            if ($isAlreadyBooked) {
+            return;
+        }
+
+        $service = Service::where('is_active', true)->find($this->service_id);
+        if (! $service) {
+            $this->addError('service_id', 'Layanan yang dipilih tidak valid atau sedang nonaktif.');
+            $this->currentStep = 1;
+
+            return;
+        }
+
+        if (empty($slotService->getCoveredSlots($this->time_slot, (int) $service->duration_minutes))) {
+            $this->addError('time_slot', 'Durasi layanan melebihi jam tutup studio (21:00 WIB). Silakan pilih jam lebih awal.');
+            $this->currentStep = 2;
+
+            return;
+        }
+
+        $appointment = DB::transaction(function () use ($slotService, $service): ?Appointment {
+            if ($slotService->hasConflict((int) $this->staff_id, $this->booking_date, $this->time_slot, (int) $service->duration_minutes, lockForUpdate: true)) {
                 return null;
             }
 
-            $todayCount = Appointment::whereDate('booking_date', $this->booking_date)->count();
-            $ticketNumber = 'PAW-'.str_pad((string) ($todayCount + 1), 2, '0', STR_PAD_LEFT);
+            $ticketNumber = $slotService->generateNextTicketNumber($this->booking_date);
             $trackingCode = 'TRK-'.strtoupper(Str::random(10));
 
             return Appointment::create([
                 'user_id' => Auth::id(),
                 'ticket_number' => $ticketNumber,
                 'tracking_code' => $trackingCode,
-                'customer_name' => trim($this->customer_name),
-                'customer_phone' => trim($this->customer_phone),
-                'pet_name' => trim($this->pet_name),
+                'customer_name' => $this->customer_name,
+                'customer_phone' => $this->customer_phone,
+                'pet_name' => $this->pet_name,
                 'pet_type' => $this->pet_type,
                 'staff_id' => $this->staff_id,
-                'service_id' => $this->service_id,
+                'service_id' => $service->id,
+                'service_name' => $service->name,
+                'service_price' => (int) $service->price,
                 'booking_date' => $this->booking_date,
                 'time_slot' => $this->time_slot,
                 'type' => 'online',

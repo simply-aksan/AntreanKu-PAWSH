@@ -20,11 +20,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Owner Account
-        $owner = User::create([
+        User::create([
             'name' => 'Dr. Hendra',
-            'email' => 'owner@pawsh.test',
+            'email' => 'owner.pawsh@gmail.com',
             'phone' => '081100000001',
-            'password' => Hash::make('password'),
+            'password' => Hash::make('123aja'),
             'role' => 'owner',
         ]);
 
@@ -32,33 +32,30 @@ class DatabaseSeeder extends Seeder
         $staffData = [
             [
                 'name' => 'Sari Handayani',
-                'email' => 'sari@pawsh.test',
+                'email' => 'sari.pawsh@gmail.com',
                 'phone' => '081100000002',
                 'nickname' => 'Kak Sari',
                 'title' => 'Senior Cat Specialist & Spa',
                 'bio' => 'Berpengalaman 6+ tahun menangani kucing ras, grooming anti-stress, dan perawatan bulu rontok.',
                 'badge_color' => '#A7D7C5',
-                'avatar' => 'sari',
             ],
             [
                 'name' => 'Dimas Pratama',
-                'email' => 'dimas@pawsh.test',
+                'email' => 'dimas.pawsh@gmail.com',
                 'phone' => '081100000003',
                 'nickname' => 'Mas Dimas',
                 'title' => 'Canine Styling & Haircut Pro',
                 'bio' => 'Spesialis gunting model teddy bear, poodles, pom, dan corgi dengan teknik lembut dan presisi.',
                 'badge_color' => '#FFBA08',
-                'avatar' => 'dimas',
             ],
             [
                 'name' => 'Rian Maulana',
-                'email' => 'rian@pawsh.test',
+                'email' => 'rian.pawsh@gmail.com',
                 'phone' => '081100000004',
                 'nickname' => 'Kak Rian',
                 'title' => 'Medicated Bath & Flea Expert',
                 'bio' => 'Ahli terapi mandi obat jamur, kutu, dan perawatan higienitas kuku serta telinga.',
                 'badge_color' => '#BEE1E6',
-                'avatar' => 'rian',
             ],
         ];
 
@@ -68,7 +65,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $item['name'],
                 'email' => $item['email'],
                 'phone' => $item['phone'],
-                'password' => Hash::make('password'),
+                'password' => Hash::make('123aja'),
                 'role' => 'staff',
             ]);
 
@@ -77,7 +74,7 @@ class DatabaseSeeder extends Seeder
                 'nickname' => $item['nickname'],
                 'title' => $item['title'],
                 'bio' => $item['bio'],
-                'avatar' => $item['avatar'],
+                'avatar' => null,
                 'badge_color' => $item['badge_color'],
                 'is_active' => true,
             ]);
@@ -86,11 +83,11 @@ class DatabaseSeeder extends Seeder
         }
 
         // 2B. Sample Customer Account
-        User::create([
+        $customer = User::create([
             'name' => 'Budi Santoso',
             'phone' => '081234567890',
-            'email' => 'budi@gmail.test',
-            'password' => Hash::make('password'),
+            'email' => 'budi.pawsh@gmail.com',
+            'password' => Hash::make('123aja'),
             'role' => 'customer',
         ]);
 
@@ -146,16 +143,19 @@ class DatabaseSeeder extends Seeder
         // 4. Today's Realistic Appointments
         $today = Carbon::today()->format('Y-m-d');
 
-        // Ticket 1: Completed & Paid
+        // Ticket 1: Completed & Paid (owned by Budi Santoso)
         $app1 = Appointment::create([
+            'user_id' => $customer->id,
             'ticket_number' => 'PAW-01',
             'tracking_code' => 'TRK-PAW01'.strtoupper(Str::random(4)),
             'customer_name' => 'Budi Santoso',
             'customer_phone' => '081234567890',
             'pet_name' => 'Milo',
-            'pet_type' => 'Kucing Persian',
-            'staff_id' => $staffProfiles[0]->id, // Kak Sari
-            'service_id' => $createdServices[1]->id, // Full Grooming
+            'pet_type' => 'Kucing',
+            'staff_id' => $staffProfiles[0]->id,
+            'service_id' => $createdServices[1]->id,
+            'service_name' => $createdServices[1]->name,
+            'service_price' => $createdServices[1]->price,
             'booking_date' => $today,
             'time_slot' => '09:00',
             'type' => 'online',
@@ -174,15 +174,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ticket 2: Serving right now
-        $app2 = Appointment::create([
+        Appointment::create([
             'ticket_number' => 'PAW-02',
             'tracking_code' => 'TRK-PAW02'.strtoupper(Str::random(4)),
             'customer_name' => 'Jessica Tan',
             'customer_phone' => '081987654321',
             'pet_name' => 'Chiko',
-            'pet_type' => 'Anjing Poodle',
-            'staff_id' => $staffProfiles[1]->id, // Mas Dimas
-            'service_id' => $createdServices[0]->id, // Basic Fresh Bath
+            'pet_type' => 'Anjing Kecil',
+            'staff_id' => $staffProfiles[1]->id,
+            'service_id' => $createdServices[0]->id,
+            'service_name' => $createdServices[0]->name,
+            'service_price' => $createdServices[0]->price,
             'booking_date' => $today,
             'time_slot' => '09:30',
             'type' => 'walk_in',
@@ -191,15 +193,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ticket 3: Waiting in line
-        $app3 = Appointment::create([
+        Appointment::create([
             'ticket_number' => 'PAW-03',
             'tracking_code' => 'TRK-PAW03'.strtoupper(Str::random(4)),
             'customer_name' => 'Rian Prasetyo',
             'customer_phone' => '082112233445',
             'pet_name' => 'Si Oyen',
-            'pet_type' => 'Kucing Domestik',
-            'staff_id' => $staffProfiles[0]->id, // Kak Sari
-            'service_id' => $createdServices[2]->id, // Anti-Flea Spa
+            'pet_type' => 'Kucing',
+            'staff_id' => $staffProfiles[0]->id,
+            'service_id' => $createdServices[2]->id,
+            'service_name' => $createdServices[2]->name,
+            'service_price' => $createdServices[2]->price,
             'booking_date' => $today,
             'time_slot' => '10:00',
             'type' => 'online',
@@ -208,15 +212,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ticket 4: Waiting in line
-        $app4 = Appointment::create([
+        Appointment::create([
             'ticket_number' => 'PAW-04',
             'tracking_code' => 'TRK-PAW04'.strtoupper(Str::random(4)),
             'customer_name' => 'Dewi Lestari',
             'customer_phone' => '085678901234',
             'pet_name' => 'Brownie',
-            'pet_type' => 'Anjing Corgi',
-            'staff_id' => $staffProfiles[1]->id, // Mas Dimas
-            'service_id' => $createdServices[1]->id, // Full Grooming
+            'pet_type' => 'Anjing Kecil',
+            'staff_id' => $staffProfiles[1]->id,
+            'service_id' => $createdServices[1]->id,
+            'service_name' => $createdServices[1]->name,
+            'service_price' => $createdServices[1]->price,
             'booking_date' => $today,
             'time_slot' => '10:30',
             'type' => 'online',

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Auth;
 
+use App\Concerns\NormalizesPhoneNumber;
+use App\Concerns\ValidatesSafeRedirect;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -10,6 +12,8 @@ use Livewire\Component;
 
 class Register extends Component
 {
+    use NormalizesPhoneNumber, ValidatesSafeRedirect;
+
     public string $name = '';
 
     public string $phone = '';
@@ -19,14 +23,14 @@ class Register extends Component
     public string $password_confirmation = '';
 
     /**
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     protected function rules(): array
     {
         return [
-            'name' => 'required|string|min:3|max:100',
-            'phone' => 'required|string|min:9|max:20|unique:users,phone',
-            'password' => 'required|string|min:6|max:128|confirmed',
+            'name' => ['required', 'string', 'min:3', 'max:100'],
+            'phone' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9]{9,15}$/', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:6', 'max:128', 'confirmed'],
         ];
     }
 
@@ -39,6 +43,7 @@ class Register extends Component
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.min' => 'Nama lengkap minimal 3 karakter.',
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
+            'phone.regex' => 'Format nomor WhatsApp hanya boleh berisi angka yang valid (contoh: 081234567890).',
             'phone.unique' => 'Nomor WhatsApp ini sudah terdaftar. Silakan langsung masuk.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi minimal 6 karakter.',
@@ -48,7 +53,7 @@ class Register extends Component
 
     public function registerCustomer()
     {
-        $throttleKey = 'register:'.request()->ip();
+        $throttleKey = 'register:'.hash('sha256', (string) request()->ip());
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             $this->addError('phone', 'Terlalu banyak percobaan pendaftaran. Silakan tunggu '.$seconds.' detik.');
@@ -56,7 +61,7 @@ class Register extends Component
             return;
         }
 
-        $this->phone = trim($this->phone);
+        $this->phone = $this->normalizePhone($this->phone);
         $this->name = trim($this->name);
         $this->validate();
 
@@ -81,25 +86,6 @@ class Register extends Component
         }
 
         return $this->redirect(route('customer-dashboard'), navigate: true);
-    }
-
-    private function isSafeRedirectUrl(?string $url): bool
-    {
-        if (empty($url)) {
-            return false;
-        }
-
-        if (str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_starts_with($url, '/\\')) {
-            return true;
-        }
-
-        $targetHost = parse_url($url, PHP_URL_HOST);
-        $targetScheme = parse_url($url, PHP_URL_SCHEME);
-        $appHost = parse_url(url('/'), PHP_URL_HOST);
-
-        return in_array($targetScheme, ['http', 'https'], true)
-            && is_string($targetHost)
-            && strcasecmp($targetHost, (string) $appHost) === 0;
     }
 
     public function render()

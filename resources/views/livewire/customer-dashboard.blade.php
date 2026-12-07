@@ -1,4 +1,4 @@
-<div wire:poll.5s class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 relative">
+<div wire:poll.visible.10s class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 relative">
     <!-- Welcome Header Card (Pistachio Mint) -->
     <div class="border-3 border-black rounded-3xl bg-[#A7D7C5] p-6 sm:p-8 shadow-[6px_6px_0px_0px_#121212] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 relative overflow-hidden">
         <div class="absolute -right-4 -bottom-4 w-28 h-28 text-black/5 pointer-events-none rotate-12">
@@ -61,9 +61,11 @@
         <form wire:submit.prevent="searchTicket" class="space-y-3">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-grow">
-                    <input 
-                        type="text" 
-                        wire:model="searchQuery" 
+                    <label for="customer-search-query" class="sr-only">Cari tiket berdasarkan nomor tiket, kode lacak, atau nama anabul</label>
+                    <input
+                        id="customer-search-query"
+                        type="text"
+                        wire:model="searchQuery"
                         placeholder="Ketik Nomor Tiket (cth: PAW-01), Kode Lacak (cth: TRK-XXX), atau Nama Anabul..."
                         class="w-full text-sm font-bold px-4 py-3 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                     >
@@ -88,7 +90,7 @@
                 </div>
             </div>
             @error('searchQuery')
-                <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
             @enderror
         </form>
 
@@ -106,8 +108,8 @@
                         <div class="w-10 h-10 rounded-xl border-2 border-black bg-[#FAF0CA] mx-auto flex items-center justify-center">
                             <x-lucide-search-x class="w-5 h-5 text-black" />
                         </div>
-                        <h4 class="font-display font-black text-sm text-black">Tiket Tidak Ditemukan</h4>
-                        <p class="text-xs font-medium text-stone-600 max-w-sm mx-auto">
+                        <h3 class="font-display font-black text-sm text-black">Tiket Tidak Ditemukan</h3>
+                        <p class="text-xs font-medium text-stone-700 max-w-sm mx-auto">
                             Tidak ditemukan tiket dengan kata kunci "{{ $searchQuery }}". Pastikan nomor tiket atau kode lacak sudah sesuai.
                         </p>
                     </div>
@@ -125,17 +127,17 @@
                                     <p class="text-xs font-bold text-black mt-1">
                                         {{ $item->pet_name }} ({{ $item->pet_type }})
                                     </p>
-                                    <span class="text-[11px] font-semibold text-stone-700 block mt-0.5">
-                                        {{ $item->service->name }} &bull; {{ $item->booking_date->format('d M Y') }} ({{ $item->time_slot }} WIB)
+                                    <span class="text-xs font-semibold text-stone-700 block mt-0.5">
+                                        {{ $item->resolved_service_name }} &bull; {{ $item->booking_date->format('d M Y') }} ({{ $item->time_slot }} WIB)
                                     </span>
-                                    <span class="text-[10px] font-mono text-stone-500 block">
+                                    <span class="text-[11px] font-mono text-stone-600 block">
                                         Ref: {{ $item->tracking_code }}
                                     </span>
                                 </div>
 
                                 <div class="pt-2 border-t border-black/20 flex items-center justify-between">
                                     <span class="font-display font-black text-xs text-black">
-                                        Rp {{ number_format($item->service->price, 0, ',', '.') }}
+                                        Rp {{ number_format($item->resolved_service_price, 0, ',', '.') }}
                                     </span>
                                     <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" class="px-3.5 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#2D6A4F] hover:text-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] transition-all">
                                         Buka E-Tiket
@@ -204,11 +206,11 @@
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="font-semibold text-stone-600">Layanan:</span>
-                                    <strong class="text-black font-bold">{{ $item->service->name }}</strong>
+                                    <strong class="text-black font-bold">{{ $item->resolved_service_name }}</strong>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="font-semibold text-stone-600">Groomer:</span>
-                                    <strong class="text-black font-bold">{{ $item->staff->nickname }}</strong>
+                                    <strong class="text-black font-bold">{{ $item->staff?->nickname ?? 'Staf Studio' }}</strong>
                                 </div>
                                 <div class="flex justify-between">
                                     <span class="font-semibold text-stone-600">Jadwal:</span>
@@ -223,11 +225,11 @@
                             </a>
 
                             @if ($item->status === 'pending')
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     wire:click="cancelTicket({{ $item->id }})"
-                                    class="px-3 py-2 rounded-xl border-2 border-black bg-white text-[#F28482] hover:bg-red-50 font-bold text-xs uppercase cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-all"
-                                    onclick="return confirm('Apakah Anda yakin ingin membatalkan tiket ini?')"
+                                    wire:confirm="Apakah Anda yakin ingin membatalkan tiket ini?"
+                                    class="px-3 py-2 rounded-xl border-2 border-black bg-white text-red-700 hover:bg-red-50 font-bold text-xs uppercase cursor-pointer active:translate-x-[1px] active:translate-y-[1px] transition-all"
                                 >
                                     Batalkan
                                 </button>
@@ -259,21 +261,21 @@
                             <div class="space-y-1">
                                 <div class="flex items-center gap-2">
                                     <strong class="font-display font-black text-sm text-black">#{{ $past->ticket_number }}</strong>
-                                    <span class="px-2 py-0.5 rounded border border-black text-[9px] font-black uppercase {{ $past->status_badge_class }}">
+                                    <span class="px-2 py-0.5 rounded border border-black text-[11px] font-black uppercase {{ $past->status_badge_class }}">
                                         {{ $past->status_label }}
                                     </span>
-                                    <span class="text-stone-500 font-medium">{{ $past->booking_date->format('d/m/Y') }}</span>
+                                    <span class="text-stone-600 font-medium">{{ $past->booking_date->format('d/m/Y') }}</span>
                                 </div>
                                 <span class="font-semibold text-stone-700 block">
-                                    {{ $past->pet_name }} &bull; {{ $past->service->name }} &bull; Groomer: {{ $past->staff->nickname }}
+                                    {{ $past->pet_name }} &bull; {{ $past->resolved_service_name }} &bull; Groomer: {{ $past->staff?->nickname ?? 'Staf Studio' }}
                                 </span>
                             </div>
 
                             <div class="flex items-center gap-3">
                                 <span class="font-display font-black text-sm text-black">
-                                    Rp {{ number_format($past->service->price, 0, ',', '.') }}
+                                    Rp {{ number_format($past->resolved_service_price, 0, ',', '.') }}
                                 </span>
-                                <a href="{{ route('ticket-status', ['tracking_code' => $past->tracking_code]) }}" class="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] font-display font-black text-[10px] uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                                <a href="{{ route('ticket-status', ['tracking_code' => $past->tracking_code]) }}" class="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all">
                                     Detail
                                 </a>
                             </div>

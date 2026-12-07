@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Auth;
 
+use App\Concerns\NormalizesPhoneNumber;
+use App\Concerns\ValidatesSafeRedirect;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -9,7 +11,9 @@ use Livewire\Component;
 
 class Login extends Component
 {
-    public string $login = ''; // Can be phone or email
+    use NormalizesPhoneNumber, ValidatesSafeRedirect;
+
+    public string $login = '';
 
     public string $password = '';
 
@@ -41,32 +45,39 @@ class Login extends Component
     {
         $this->validate();
 
-        $normalizedLogin = Str::lower(trim($this->login));
-        $throttleKey = 'login:'.$normalizedLogin.'|'.request()->ip();
+        $rawLogin = trim($this->login);
+        $isEmail = filter_var($rawLogin, FILTER_VALIDATE_EMAIL) !== false;
+        $loginType = $isEmail ? 'email' : 'phone';
+        $normalizedIdentifier = $isEmail ? Str::lower($rawLogin) : $this->normalizePhone($rawLogin);
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        $ipAddress = (string) request()->ip();
+        $accountThrottleKey = 'login:'.hash('sha256', $normalizedIdentifier.'|'.$ipAddress);
+        $ipThrottleKey = 'login-ip:'.hash('sha256', $ipAddress);
+
+        if (RateLimiter::tooManyAttempts($accountThrottleKey, 5) || RateLimiter::tooManyAttempts($ipThrottleKey, 20)) {
+            $seconds = max(
+                RateLimiter::availableIn($accountThrottleKey),
+                RateLimiter::availableIn($ipThrottleKey)
+            );
             $this->addError('login', 'Terlalu banyak percobaan masuk. Coba lagi dalam '.$seconds.' detik.');
 
             return;
         }
 
-        // Determine if login input is email or phone
-        $loginType = filter_var(trim($this->login), FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
-
         $credentials = [
-            $loginType => trim($this->login),
+            $loginType => $normalizedIdentifier,
             'password' => $this->password,
         ];
 
         if (! Auth::attempt($credentials, $this->remember)) {
-            RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($accountThrottleKey, 60);
+            RateLimiter::hit($ipThrottleKey, 60);
             $this->addError('login', 'Kredensial yang dimasukkan tidak cocok dengan catatan kami.');
 
             return;
         }
 
-        RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountThrottleKey);
         session()->regenerate();
 
         $user = Auth::user();
@@ -89,27 +100,12 @@ class Login extends Component
         return $this->redirect(route('customer-dashboard'), navigate: true);
     }
 
-    private function isSafeRedirectUrl(?string $url): bool
+    public function fillCredentials(string $login, string $password = '123aja'): void
     {
-        if (empty($url)) {
-            return false;
+        if (! app()->isLocal()) {
+            return;
         }
 
-        if (str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_starts_with($url, '/\\')) {
-            return true;
-        }
-
-        $targetHost = parse_url($url, PHP_URL_HOST);
-        $targetScheme = parse_url($url, PHP_URL_SCHEME);
-        $appHost = parse_url(url('/'), PHP_URL_HOST);
-
-        return in_array($targetScheme, ['http', 'https'], true)
-            && is_string($targetHost)
-            && strcasecmp($targetHost, (string) $appHost) === 0;
-    }
-
-    public function fillCredentials(string $login, string $password = 'password'): void
-    {
         $this->login = $login;
         $this->password = $password;
         $this->resetErrorBag();

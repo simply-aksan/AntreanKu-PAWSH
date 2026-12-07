@@ -3,20 +3,39 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Concerns\HasAvatarUrl;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'phone', 'avatar', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasAvatarUrl, HasFactory, Notifiable, SoftDeletes;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'avatar',
+        'password',
+        'role',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
 
     /**
      * Get the staff profile associated with the user.
@@ -27,23 +46,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Resolve the avatar URL for both local file paths and serverless Data URIs.
+     * Get all appointments booked by this user.
      */
-    public function getAvatarUrlAttribute(): ?string
+    public function appointments(): HasMany
     {
-        if (! $this->avatar) {
-            return null;
-        }
-
-        if (str_starts_with($this->avatar, 'data:image/') || str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://')) {
-            return $this->avatar;
-        }
-
-        if (file_exists(public_path($this->avatar))) {
-            return asset($this->avatar);
-        }
-
-        return null;
+        return $this->hasMany(Appointment::class);
     }
 
     /**

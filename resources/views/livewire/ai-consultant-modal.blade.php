@@ -10,8 +10,8 @@
             <span class="w-7 h-7 rounded-lg border-2 border-black bg-[#FFBA08] text-black flex items-center justify-center shrink-0 group-hover:bg-[#2D6A4F] group-hover:text-[#FFBA08] transition-colors">
                 <x-lucide-sparkles class="w-4 h-4 stroke-[2.5]" />
             </span>
-            <div class="text-left leading-tight hidden xs:block sm:block">
-                <span class="block text-[9px] font-bold text-[#A7D7C5] group-hover:text-black uppercase tracking-widest">Tanya AI</span>
+            <div class="text-left leading-tight hidden sm:block">
+                <span class="block text-[11px] font-bold text-[#FAF0CA] group-hover:text-black uppercase tracking-widest">Tanya AI</span>
                 <span class="font-display font-black text-xs">Konsultasi Anabul</span>
             </div>
             <span class="w-2 h-2 rounded-full bg-[#FFBA08] animate-ping ml-0.5"></span>
@@ -29,16 +29,17 @@
                             <x-lucide-sparkles class="w-5 h-5 text-black stroke-[2.5]" />
                         </div>
                         <div>
-                            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-black bg-[#A7D7C5] text-[9px] font-black uppercase tracking-wider text-black">
+                            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-black bg-[#A7D7C5] text-[11px] font-black uppercase tracking-wider text-black">
                                 <span>Powered by Google Gemini</span>
                             </div>
-                            <h3 class="font-display font-black text-lg text-black mt-0.5">Konsultan AI Grooming</h3>
+                            <h2 class="font-display font-black text-lg text-black mt-0.5">Konsultan AI Grooming</h2>
                         </div>
                     </div>
-                    <button 
-                        type="button" 
-                        wire:click="closeModal" 
-                        class="w-8 h-8 rounded-xl border-2 border-black bg-white hover:bg-[#F28482] hover:text-white flex items-center justify-center font-black text-lg transition-all cursor-pointer shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
+                    <button
+                        type="button"
+                        wire:click="closeModal"
+                        aria-label="Tutup modal konsultan AI"
+                        class="w-9 h-9 rounded-xl border-2 border-black bg-white hover:bg-[#F28482] hover:text-black flex items-center justify-center font-black text-lg transition-all cursor-pointer shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px]"
                     >
                         &times;
                     </button>
@@ -53,13 +54,13 @@
 
                     <!-- Quick Preset Chips -->
                     <div class="space-y-1.5">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-black block">Pilih Keluhan Cepat:</span>
+                        <span class="text-xs font-black uppercase tracking-wider text-black block">Pilih Keluhan Cepat:</span>
                         <div class="flex flex-wrap gap-1.5">
                             @foreach ($presetChips as $chip)
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     wire:click="selectPreset('{{ $chip }}')"
-                                    class="px-2.5 py-1 rounded-lg border-2 border-black bg-[#FAF0CA] hover:bg-[#FFBA08] text-black font-bold text-[10px] shadow-[1px_1px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer text-left"
+                                    class="px-2.5 py-1.5 rounded-lg border-2 border-black bg-[#FAF0CA] hover:bg-[#FFBA08] text-black font-bold text-xs shadow-[1px_1px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer text-left"
                                 >
                                     {{ $chip }}
                                 </button>
@@ -70,17 +71,18 @@
                     <!-- Input Keluhan -->
                     <form wire:submit.prevent="askAi" class="space-y-3 pt-2">
                         <div class="space-y-1">
-                            <label class="block text-xs font-black uppercase tracking-wider text-black">
+                            <label for="ai-pet-query" class="block text-xs font-black uppercase tracking-wider text-black">
                                 Ceritakan Kondisi Anabul:
                             </label>
-                            <textarea 
-                                wire:model="petQuery" 
-                                rows="3" 
+                            <textarea
+                                id="ai-pet-query"
+                                wire:model="petQuery"
+                                rows="3"
                                 placeholder="Contoh: Kucing persia saya bulunya gimbal parah di leher dan kulitnya gatal-gatal merah..."
                                 class="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                             ></textarea>
                             @error('petQuery')
-                                <span class="text-[11px] font-bold text-[#F28482] block">{{ $message }}</span>
+                                <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                             @enderror
                         </div>
 
@@ -130,7 +132,7 @@
 
                             <!-- Diagnosis -->
                             <div class="space-y-1">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-600 block">Diagnosa Kondisi:</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-stone-700 block">Diagnosa Kondisi:</span>
                                 <p class="text-xs font-bold text-black leading-snug">
                                     {{ $result['diagnosis'] }}
                                 </p>
@@ -139,30 +141,30 @@
                             <!-- Rekomendasi Layanan & Groomer -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div class="p-2.5 rounded-xl border-2 border-black bg-white space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-[#2D6A4F] block">Rekomendasi Paket:</span>
+                                    <span class="text-[11px] font-black uppercase text-[#2D6A4F] block">Rekomendasi Paket:</span>
                                     <strong class="font-display font-black text-xs text-black block">{{ $result['recommended_service_name'] }}</strong>
-                                    <span class="text-[10px] font-bold text-stone-700">Rp {{ number_format($result['recommended_service_price'], 0, ',', '.') }}</span>
+                                    <span class="text-xs font-bold text-stone-700">Rp {{ number_format($result['recommended_service_price'], 0, ',', '.') }}</span>
                                 </div>
 
                                 <div class="p-2.5 rounded-xl border-2 border-black bg-white space-y-1">
-                                    <span class="text-[9px] font-black uppercase text-[#2D6A4F] block">Groomer Spesialis:</span>
+                                    <span class="text-[11px] font-black uppercase text-[#2D6A4F] block">Groomer Spesialis:</span>
                                     <strong class="font-display font-black text-xs text-black block">{{ $result['recommended_staff_name'] }}</strong>
-                                    <span class="text-[10px] font-semibold text-stone-600">Siap Melayani</span>
+                                    <span class="text-xs font-semibold text-stone-600">Siap Melayani</span>
                                 </div>
                             </div>
 
                             <!-- Alasan Klinis -->
                             <div class="p-2.5 rounded-xl border border-black bg-white/70 space-y-1 text-xs">
-                                <span class="text-[10px] font-bold text-black uppercase tracking-wider block">Mengapa Paket Ini?</span>
-                                <p class="text-stone-700 font-medium leading-relaxed text-[11px]">
+                                <span class="text-xs font-bold text-black uppercase tracking-wider block">Mengapa Paket Ini?</span>
+                                <p class="text-stone-700 font-medium leading-relaxed text-xs">
                                     {{ $result['reasoning'] }}
                                 </p>
                             </div>
 
                             <!-- Home Care Tip -->
                             <div class="p-2.5 rounded-xl border border-black bg-[#D8F3DC] text-xs space-y-1">
-                                <span class="text-[10px] font-bold text-[#2D6A4F] uppercase tracking-wider block">Tips Perawatan di Rumah:</span>
-                                <p class="text-stone-800 font-medium text-[11px] leading-relaxed">
+                                <span class="text-xs font-bold text-[#2D6A4F] uppercase tracking-wider block">Tips Perawatan di Rumah:</span>
+                                <p class="text-stone-800 font-medium text-xs leading-relaxed">
                                     {{ $result['home_care_tip'] }}
                                 </p>
                             </div>

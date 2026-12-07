@@ -47,10 +47,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-6 border-b-2 border-stone-200">
                 <!-- Info Anabul & Pemilik -->
                 <div class="space-y-3">
-                    <h3 class="font-display font-black text-sm uppercase tracking-wider text-black flex items-center gap-1.5">
+                    <h2 class="font-display font-black text-sm uppercase tracking-wider text-black flex items-center gap-1.5">
                         <x-lucide-user class="w-4 h-4 text-[#2D6A4F]" />
                         <span>Identitas Pemesan</span>
-                    </h3>
+                    </h2>
                     <div class="space-y-1.5 text-xs">
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Nama Pemilik:</span>
@@ -69,18 +69,18 @@
 
                 <!-- Info Jadwal & Layanan -->
                 <div class="space-y-3">
-                    <h3 class="font-display font-black text-sm uppercase tracking-wider text-black flex items-center gap-1.5">
+                    <h2 class="font-display font-black text-sm uppercase tracking-wider text-black flex items-center gap-1.5">
                         <x-lucide-scissors class="w-4 h-4 text-[#2D6A4F]" />
                         <span>Detail Pelayanan</span>
-                    </h3>
+                    </h2>
                     <div class="space-y-1.5 text-xs">
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Layanan:</span>
-                            <strong class="text-black font-bold">{{ $appointment->service->name }}</strong>
+                            <strong class="text-black font-bold">{{ $appointment->resolved_service_name }}</strong>
                         </div>
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Groomer Bertugas:</span>
-                            <strong class="text-black font-bold">{{ $appointment->staff->nickname }}</strong>
+                            <strong class="text-black font-bold">{{ $appointment->staff?->nickname ?? 'Staf Studio' }}</strong>
                         </div>
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Jadwal Kedatangan:</span>
@@ -88,7 +88,7 @@
                         </div>
                         <div class="flex justify-between">
                             <span class="font-semibold text-stone-600">Tarif Layanan:</span>
-                            <strong class="text-black font-display font-black text-sm">Rp {{ number_format($appointment->service->price, 0, ',', '.') }}</strong>
+                            <strong class="text-black font-display font-black text-sm">Rp {{ number_format($appointment->resolved_service_price, 0, ',', '.') }}</strong>
                         </div>
                     </div>
                 </div>
@@ -119,7 +119,7 @@
                         <span class="font-black text-black block">Harap datang 10 menit sebelum jam {{ $appointment->time_slot }} WIB</span>
                         <p class="text-stone-700 font-medium mt-0.5">Tunjukkan kode tiket ini kepada staf kasir setibanya di studio.</p>
                     @elseif($appointment->status === 'serving')
-                        <span class="font-black text-black block">Anabul sedang dalam pengerjaan grooming oleh {{ $appointment->staff->nickname }}</span>
+                        <span class="font-black text-black block">Anabul sedang dalam pengerjaan grooming oleh {{ $appointment->staff?->nickname ?? 'Staf Studio' }}</span>
                         <p class="text-stone-700 font-medium mt-0.5">Silakan bersantai di ruang tunggu atau hubungi kasir jika ada kebutuhan tambahan.</p>
                     @elseif($appointment->status === 'completed')
                         <span class="font-black text-black block">Grooming telah selesai! Anabul siap dijemput.</span>
@@ -176,8 +176,8 @@
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto" @keydown.escape.window="$wire.set('showCancelModal', false)">
             <div class="border-3 border-black rounded-2xl bg-white max-w-md w-full p-6 shadow-[8px_8px_0px_0px_#000] my-auto max-h-[90vh] flex flex-col space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b-2 border-black">
-                    <h3 class="font-display font-black text-lg text-black">Batalkan Reservasi?</h3>
-                    <button wire:click="$set('showCancelModal', false)" class="text-black font-black text-xl cursor-pointer">&times;</button>
+                    <h2 class="font-display font-black text-lg text-black">Batalkan Reservasi?</h2>
+                    <button type="button" wire:click="$set('showCancelModal', false)" aria-label="Tutup modal konfirmasi" class="w-8 h-8 rounded-lg border-2 border-black flex items-center justify-center text-black font-black text-xl cursor-pointer">&times;</button>
                 </div>
                 <p class="text-xs font-semibold text-stone-700 leading-relaxed">
                     Apakah Anda yakin ingin membatalkan tiket <strong>#{{ $appointment->ticket_number }}</strong> untuk anabul <strong>{{ $appointment->pet_name }}</strong>? Slot jam {{ $appointment->time_slot }} WIB akan otomatis terbuka kembali untuk pelanggan lain.

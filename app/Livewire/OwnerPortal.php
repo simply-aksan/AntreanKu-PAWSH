@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\StaffProfile;
@@ -13,9 +14,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class OwnerPortal extends Component
 {
+    use NormalizesPhoneNumber, WithPagination;
+
     /**
      * Allowed Lucide icon keys for service cards.
      *
@@ -64,6 +68,8 @@ class OwnerPortal extends Component
 
     public string $new_staff_phone = '';
 
+    public string $new_staff_password = '';
+
     public string $new_staff_nickname = '';
 
     public string $new_staff_title = '';
@@ -78,6 +84,8 @@ class OwnerPortal extends Component
     public ?int $edit_staff_id = null;
 
     public string $edit_staff_name = '';
+
+    public string $edit_staff_email = '';
 
     public string $edit_staff_nickname = '';
 
@@ -99,7 +107,6 @@ class OwnerPortal extends Component
 
     public function mount()
     {
-        // Enforce Owner Authentication
         if (! Auth::check()) {
             return $this->redirect(route('login'), navigate: true);
         }
@@ -141,6 +148,9 @@ class OwnerPortal extends Component
             'new_name',
             'new_description',
             'new_price',
+            'new_duration',
+            'new_icon',
+            'new_badge_color',
             'showNewServiceModal',
         ]);
 
@@ -201,10 +211,24 @@ class OwnerPortal extends Component
         $this->authorizeOwner();
 
         $service = Service::findOrFail($id);
+
+        $hasActiveAppointments = $service->appointments()
+            ->whereIn('status', ['pending', 'serving'])
+            ->exists();
+
+        if ($hasActiveAppointments) {
+            $warning = 'Layanan '.$service->name.' masih memiliki antrean aktif. Selesaikan atau batalkan antrean terlebih dahulu.';
+            session()->flash('error', $warning);
+            $this->dispatch('toast', type: 'error', message: $warning);
+
+            return;
+        }
+
         $name = $service->name;
+        $service->update(['is_active' => false]);
         $service->delete();
 
-        $message = 'Layanan '.$name.' berhasil dihapus.';
+        $message = 'Layanan '.$name.' telah diarsipkan. Riwayat transaksi terdahulu tetap tersimpan aman.';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);
     }
@@ -226,27 +250,38 @@ class OwnerPortal extends Component
     {
         $this->authorizeOwner();
 
+        $this->new_staff_phone = $this->normalizePhone($this->new_staff_phone);
+        $this->new_staff_email = trim($this->new_staff_email);
+
         $this->validate([
             'new_staff_name' => ['required', 'string', 'min:3', 'max:100'],
             'new_staff_nickname' => ['required', 'string', 'min:2', 'max:50'],
-            'new_staff_title' => ['required', 'string', 'max:100'],
+            'new_staff_title' => ['required', 'string', 'min:2', 'max:100'],
             'new_staff_bio' => ['nullable', 'string', 'max:500'],
-            'new_staff_phone' => ['required', 'string', 'min:9', 'max:20', 'unique:users,phone'],
+            'new_staff_phone' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9]{9,15}$/', 'unique:users,phone'],
             'new_staff_email' => ['nullable', 'email', 'max:100', 'unique:users,email'],
+            'new_staff_password' => ['nullable', 'string', 'min:6', 'max:128'],
             'new_staff_badge_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ], [
             'new_staff_name.required' => 'Nama lengkap staf wajib diisi.',
             'new_staff_nickname.required' => 'Nama panggilan staf wajib diisi.',
             'new_staff_phone.required' => 'Nomor HP staf wajib diisi.',
+            'new_staff_phone.regex' => 'Format nomor HP tidak valid.',
             'new_staff_phone.unique' => 'Nomor HP ini sudah digunakan akun lain.',
+            'new_staff_email.email' => 'Format email tidak valid.',
+            'new_staff_email.unique' => 'Email ini sudah digunakan akun lain.',
+            'new_staff_password.min' => 'Kata sandi minimal 6 karakter.',
         ]);
 
-        DB::transaction(function (): void {
+        $plainPassword = trim($this->new_staff_password) !== '' ? trim($this->new_staff_password) : '123aja';
+        $usedCustomPassword = trim($this->new_staff_password) !== '';
+
+        DB::transaction(function () use ($plainPassword): void {
             $user = User::create([
                 'name' => trim($this->new_staff_name),
-                'email' => $this->new_staff_email ? trim($this->new_staff_email) : 'staff.'.strtolower(Str::random(8)).'@pawsh.test',
-                'phone' => trim($this->new_staff_phone),
-                'password' => Hash::make('password'),
+                'email' => $this->new_staff_email !== '' ? Str::lower($this->new_staff_email) : 'staff.'.strtolower(Str::random(8)).'@gmail.com',
+                'phone' => $this->new_staff_phone,
+                'password' => Hash::make($plainPassword),
                 'role' => 'staff',
             ]);
 
@@ -255,6 +290,7 @@ class OwnerPortal extends Component
                 'nickname' => trim($this->new_staff_nickname),
                 'title' => trim($this->new_staff_title),
                 'bio' => trim($this->new_staff_bio) ?: 'Staf groomer profesional berdedikasi tinggi.',
+                'avatar' => null,
                 'badge_color' => $this->new_staff_badge_color,
                 'is_active' => true,
             ]);
@@ -266,11 +302,14 @@ class OwnerPortal extends Component
             'new_staff_title',
             'new_staff_phone',
             'new_staff_email',
+            'new_staff_password',
             'new_staff_bio',
             'showNewStaffModal',
         ]);
 
-        $message = 'Staf groomer baru berhasil didaftarkan (Kata sandi default: password).';
+        $message = $usedCustomPassword
+            ? 'Staf groomer baru berhasil didaftarkan dengan kata sandi khusus.'
+            : 'Staf groomer baru berhasil didaftarkan (Kata sandi awal: 123aja).';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);
     }
@@ -281,11 +320,12 @@ class OwnerPortal extends Component
 
         $staff = StaffProfile::with('user')->findOrFail($id);
         $this->edit_staff_id = $staff->id;
-        $this->edit_staff_name = $staff->user->name;
+        $this->edit_staff_name = (string) ($staff->user?->name ?? '');
+        $this->edit_staff_email = (string) ($staff->user?->email ?? '');
         $this->edit_staff_nickname = $staff->nickname;
         $this->edit_staff_title = $staff->title;
         $this->edit_staff_bio = (string) $staff->bio;
-        $this->edit_staff_phone = (string) $staff->user->phone;
+        $this->edit_staff_phone = (string) ($staff->user?->phone ?? '');
         $this->edit_staff_badge_color = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $staff->badge_color) ? $staff->badge_color : '#FFBA08';
 
         $this->showEditStaffModal = true;
@@ -296,13 +336,16 @@ class OwnerPortal extends Component
         $this->authorizeOwner();
 
         $staff = StaffProfile::with('user')->findOrFail($this->edit_staff_id);
+        $this->edit_staff_phone = $this->normalizePhone($this->edit_staff_phone);
+        $this->edit_staff_email = trim($this->edit_staff_email);
 
         $this->validate([
             'edit_staff_name' => ['required', 'string', 'min:3', 'max:100'],
             'edit_staff_nickname' => ['required', 'string', 'min:2', 'max:50'],
-            'edit_staff_title' => ['required', 'string', 'max:100'],
+            'edit_staff_title' => ['required', 'string', 'min:2', 'max:100'],
             'edit_staff_bio' => ['nullable', 'string', 'max:500'],
-            'edit_staff_phone' => ['required', 'string', 'min:9', 'max:20', Rule::unique('users', 'phone')->ignore($staff->user_id)],
+            'edit_staff_phone' => ['required', 'string', 'min:9', 'max:20', 'regex:/^[0-9]{9,15}$/', Rule::unique('users', 'phone')->ignore($staff->user_id)],
+            'edit_staff_email' => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($staff->user_id)],
             'edit_staff_badge_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -314,10 +357,13 @@ class OwnerPortal extends Component
                 'badge_color' => $this->edit_staff_badge_color,
             ]);
 
-            $staff->user->update([
-                'name' => trim($this->edit_staff_name),
-                'phone' => trim($this->edit_staff_phone),
-            ]);
+            if ($staff->user) {
+                $staff->user->update([
+                    'name' => trim($this->edit_staff_name),
+                    'phone' => $this->edit_staff_phone,
+                    'email' => $this->edit_staff_email !== '' ? Str::lower($this->edit_staff_email) : $staff->user->email,
+                ]);
+            }
         });
 
         $this->showEditStaffModal = false;
@@ -333,17 +379,32 @@ class OwnerPortal extends Component
         $this->authorizeOwner();
 
         $staff = StaffProfile::with('user')->findOrFail($id);
+
+        $hasActiveAppointments = $staff->appointments()
+            ->whereIn('status', ['pending', 'serving'])
+            ->exists();
+
+        if ($hasActiveAppointments) {
+            $warning = 'Staf '.$staff->nickname.' masih memiliki antrean aktif. Alihkan atau selesaikan antrean terlebih dahulu.';
+            session()->flash('error', $warning);
+            $this->dispatch('toast', type: 'error', message: $warning);
+
+            return;
+        }
+
         $name = $staff->nickname;
         $user = $staff->user;
 
         DB::transaction(function () use ($staff, $user): void {
+            $staff->update(['is_active' => false]);
             $staff->delete();
+
             if ($user && $user->id !== Auth::id()) {
                 $user->delete();
             }
         });
 
-        $message = 'Staf groomer '.$name.' berhasil dihapus dari sistem.';
+        $message = 'Staf groomer '.$name.' telah diarsipkan dari sistem. Riwayat transaksi terdahulu tetap tersimpan aman.';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);
     }
@@ -370,8 +431,8 @@ class OwnerPortal extends Component
             'staffList' => StaffProfile::with('user')->orderBy('id')->get(),
             'recentTransactions' => Transaction::with(['appointment.service', 'appointment.staff'])
                 ->latest()
-                ->take(8)
-                ->get(),
+                ->paginate(8),
+            'allowedIcons' => self::ALLOWED_ICONS,
         ])->layout('layouts.app', ['title' => 'Owner Management Portal - AntreanKu']);
     }
 }

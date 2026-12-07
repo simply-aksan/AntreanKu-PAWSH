@@ -2,23 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'appointment_id',
-    'invoice_number',
-    'amount',
-    'payment_method',
-    'status',
-    'paid_at',
-    'cashier_name',
-])]
 class Transaction extends Model
 {
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'appointment_id',
+        'invoice_number',
+        'amount',
+        'payment_method',
+        'status',
+        'paid_at',
+        'cashier_name',
+    ];
 
     /**
      * @return array<string, string>

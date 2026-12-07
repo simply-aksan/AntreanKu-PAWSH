@@ -2,10 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\StaffProfile;
 use App\Models\Transaction;
+use App\Models\User;
+use App\Services\AppointmentSlotService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +18,8 @@ use Livewire\Component;
 
 class CashierWorkstation extends Component
 {
+    use NormalizesPhoneNumber;
+
     public string $selectedDate = '';
 
     public ?int $filterStaffId = null;
@@ -45,8 +50,6 @@ class CashierWorkstation extends Component
 
     public string $payment_method = 'tunai';
 
-    public string $cashier_notes = '';
-
     private function authorizeStaff(): void
     {
         $user = Auth::user();
@@ -55,7 +58,7 @@ class CashierWorkstation extends Component
         }
     }
 
-    public function mount()
+    public function mount(AppointmentSlotService $slotService)
     {
         if (! Auth::check()) {
             return $this->redirect(route('login'), navigate: true);
@@ -75,18 +78,43 @@ class CashierWorkstation extends Component
             $this->walkIn_service_id = $firstService->id;
         }
 
-        $this->walkIn_time_slot = Carbon::now()->format('H').':00';
+        $this->walkIn_time_slot = $slotService->getDefaultWalkInSlot(
+            $this->walkIn_staff_id,
+            $this->selectedDate,
+            (int) ($firstService?->duration_minutes ?? 30)
+        );
     }
 
     /**
-     * Call next queue / Start serving
+     * Available walk-in time slots for the selected staff and date.
+     *
+     * @return array<int, array{time: string, is_available: bool, reason: ?string}>
+     */
+    public function getWalkInTimeSlotsProperty(): array
+    {
+        if (! $this->walkIn_staff_id || ! $this->selectedDate) {
+            return [];
+        }
+
+        $duration = (int) (Service::whereKey($this->walkIn_service_id)->value('duration_minutes') ?? 30);
+
+        return app(AppointmentSlotService::class)->getSlotAvailability(
+            staffId: (int) $this->walkIn_staff_id,
+            bookingDate: $this->selectedDate,
+            durationMinutes: $duration,
+            allowPastSlots: true
+        );
+    }
+
+    /**
+     * Call next queue / Start serving.
      */
     public function startServing(int $id): void
     {
         $this->authorizeStaff();
 
         $app = Appointment::find($id);
-        if ($app) {
+        if ($app && $app->status === 'pending') {
             $app->update(['status' => 'serving']);
             $message = 'Nomor tiket #'.$app->ticket_number.' kini berstatus [SEDANG DILAYANI].';
             session()->flash('success', $message);
@@ -95,14 +123,14 @@ class CashierWorkstation extends Component
     }
 
     /**
-     * Mark customer as No-Show
+     * Mark customer as No-Show.
      */
     public function markNoShow(int $id): void
     {
         $this->authorizeStaff();
 
         $app = Appointment::find($id);
-        if ($app) {
+        if ($app && $app->status === 'pending') {
             $app->update(['status' => 'no_show']);
             $message = 'Nomor tiket #'.$app->ticket_number.' ditandai [TIDAK HADIR / NO-SHOW].';
             session()->flash('error', $message);
@@ -111,14 +139,14 @@ class CashierWorkstation extends Component
     }
 
     /**
-     * Cancel an appointment
+     * Cancel an appointment.
      */
     public function cancelTicket(int $id): void
     {
         $this->authorizeStaff();
 
         $app = Appointment::find($id);
-        if ($app) {
+        if ($app && ! in_array($app->status, ['completed', 'cancelled'], true)) {
             $app->update(['status' => 'cancelled']);
             $message = 'Nomor tiket #'.$app->ticket_number.' telah dibatalkan.';
             session()->flash('error', $message);
@@ -127,7 +155,7 @@ class CashierWorkstation extends Component
     }
 
     /**
-     * Open Payment Modal for an appointment
+     * Open Payment Modal for an appointment.
      */
     public function openPaymentModal(int $id): void
     {
@@ -139,7 +167,7 @@ class CashierWorkstation extends Component
     }
 
     /**
-     * Complete transaction and mark appointment as completed
+     * Complete transaction and mark appointment as completed.
      */
     public function confirmPayment(): void
     {
@@ -151,18 +179,19 @@ class CashierWorkstation extends Component
         ]);
 
         $app = Appointment::with('service')->find($this->payingAppointmentId);
-        if (! $app || ! $app->service) {
+        if (! $app || $app->status === 'cancelled') {
             return;
         }
 
         $invoiceNumber = 'INV-'.date('Ymd').'-'.strtoupper(Str::random(6));
+        $billableAmount = $app->resolved_service_price;
 
-        DB::transaction(function () use ($app, $invoiceNumber): void {
+        DB::transaction(function () use ($app, $invoiceNumber, $billableAmount): void {
             Transaction::updateOrCreate(
                 ['appointment_id' => $app->id],
                 [
                     'invoice_number' => $invoiceNumber,
-                    'amount' => $app->service->price,
+                    'amount' => $billableAmount,
                     'payment_method' => $this->payment_method,
                     'status' => 'paid',
                     'paid_at' => Carbon::now(),
@@ -182,44 +211,74 @@ class CashierWorkstation extends Component
     }
 
     /**
-     * Submit Walk-In customer from Cashier Desk
+     * Submit Walk-In customer from Cashier Desk with anti double-booking protection.
      */
     public function submitWalkIn(): void
     {
         $this->authorizeStaff();
 
+        $this->walkIn_customer_phone = $this->normalizePhone($this->walkIn_customer_phone);
+        $this->walkIn_customer_name = trim($this->walkIn_customer_name);
+        $this->walkIn_pet_name = trim($this->walkIn_pet_name);
+
         $this->validate([
             'walkIn_customer_name' => ['required', 'string', 'min:3', 'max:100'],
-            'walkIn_customer_phone' => ['required', 'string', 'min:8', 'max:20'],
+            'walkIn_customer_phone' => ['required', 'string', 'min:8', 'max:20', 'regex:/^[0-9]{8,15}$/'],
             'walkIn_pet_name' => ['required', 'string', 'min:2', 'max:50'],
             'walkIn_pet_type' => ['required', 'string', Rule::in(['Kucing', 'Anjing Kecil', 'Kelinci', 'Lainnya'])],
-            'walkIn_service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)],
-            'walkIn_staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)],
-            'walkIn_time_slot' => ['required', 'string', 'regex:/^\d{2}:\d{2}$/'],
+            'walkIn_service_id' => ['required', Rule::exists('services', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'walkIn_staff_id' => ['required', Rule::exists('staff_profiles', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'walkIn_time_slot' => ['required', 'string', Rule::in(AppointmentSlotService::TIME_SLOTS)],
             'walkIn_notes' => ['nullable', 'string', 'max:500'],
         ], [
             'walkIn_customer_name.required' => 'Nama pelanggan walk-in wajib diisi.',
             'walkIn_customer_phone.required' => 'Nomor HP wajib diisi.',
+            'walkIn_customer_phone.regex' => 'Format nomor WhatsApp hanya boleh angka valid.',
             'walkIn_pet_name.required' => 'Nama anabul wajib diisi.',
             'walkIn_service_id.required' => 'Pilih jenis layanan.',
             'walkIn_staff_id.required' => 'Pilih groomer.',
             'walkIn_time_slot.required' => 'Pilih slot jam.',
+            'walkIn_time_slot.in' => 'Slot jam tidak valid. Pilih slot resmi operasional (09:00 - 20:30).',
         ]);
 
-        $ticketNumber = DB::transaction(function (): string {
-            $todayCount = Appointment::whereDate('booking_date', $this->selectedDate)->count();
-            $ticketNumber = 'PAW-'.str_pad((string) ($todayCount + 1), 2, '0', STR_PAD_LEFT);
+        $slotService = app(AppointmentSlotService::class);
+        $service = Service::where('is_active', true)->find($this->walkIn_service_id);
+        if (! $service) {
+            $this->addError('walkIn_service_id', 'Layanan tidak aktif atau tidak ditemukan.');
+
+            return;
+        }
+
+        if (empty($slotService->getCoveredSlots($this->walkIn_time_slot, (int) $service->duration_minutes))) {
+            $this->addError('walkIn_time_slot', 'Durasi layanan melebihi jam tutup studio (21:00 WIB). Pilih slot lebih awal.');
+
+            return;
+        }
+
+        $matchedCustomer = User::where('phone', $this->walkIn_customer_phone)
+            ->where('role', 'customer')
+            ->first();
+
+        $ticketNumber = DB::transaction(function () use ($slotService, $service, $matchedCustomer): ?string {
+            if ($slotService->hasConflict((int) $this->walkIn_staff_id, $this->selectedDate, $this->walkIn_time_slot, (int) $service->duration_minutes, lockForUpdate: true)) {
+                return null;
+            }
+
+            $ticketNumber = $slotService->generateNextTicketNumber($this->selectedDate);
             $trackingCode = 'TRK-WLK'.strtoupper(Str::random(7));
 
             Appointment::create([
+                'user_id' => $matchedCustomer?->id,
                 'ticket_number' => $ticketNumber,
                 'tracking_code' => $trackingCode,
-                'customer_name' => trim($this->walkIn_customer_name),
-                'customer_phone' => trim($this->walkIn_customer_phone),
-                'pet_name' => trim($this->walkIn_pet_name),
+                'customer_name' => $this->walkIn_customer_name,
+                'customer_phone' => $this->walkIn_customer_phone,
+                'pet_name' => $this->walkIn_pet_name,
                 'pet_type' => $this->walkIn_pet_type,
                 'staff_id' => $this->walkIn_staff_id,
-                'service_id' => $this->walkIn_service_id,
+                'service_id' => $service->id,
+                'service_name' => $service->name,
+                'service_price' => (int) $service->price,
                 'booking_date' => $this->selectedDate,
                 'time_slot' => $this->walkIn_time_slot,
                 'type' => 'walk_in',
@@ -230,6 +289,12 @@ class CashierWorkstation extends Component
             return $ticketNumber;
         });
 
+        if ($ticketNumber === null) {
+            $this->addError('walkIn_time_slot', 'Slot jam ini sudah terisi untuk groomer tersebut. Pilih slot jam kosong lainnya.');
+
+            return;
+        }
+
         $this->reset([
             'walkIn_customer_name',
             'walkIn_customer_phone',
@@ -237,6 +302,12 @@ class CashierWorkstation extends Component
             'walkIn_notes',
             'showWalkInModal',
         ]);
+
+        $this->walkIn_time_slot = $slotService->getDefaultWalkInSlot(
+            $this->walkIn_staff_id,
+            $this->selectedDate,
+            (int) $service->duration_minutes
+        );
 
         $message = 'Pelanggan walk-in berhasil didaftarkan dengan tiket #'.$ticketNumber.'.';
         session()->flash('success', $message);
@@ -256,7 +327,6 @@ class CashierWorkstation extends Component
 
         $appointments = $query->orderBy('time_slot', 'asc')->get();
 
-        // Calculate summary metrics in memory without extra DB roundtrips
         $totalCount = $appointments->count();
         $servingCount = $appointments->where('status', 'serving')->count();
         $pendingCount = $appointments->where('status', 'pending')->count();

@@ -2,16 +2,20 @@
 
 namespace App\Livewire;
 
+use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\StaffProfile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class UserProfile extends Component
 {
+    use NormalizesPhoneNumber;
+
     // Profile Fields
     public string $name = '';
 
@@ -57,13 +61,24 @@ class UserProfile extends Component
 
         $user = Auth::user();
 
+        $this->name = trim($this->name);
+        $this->phone = $this->normalizePhone($this->phone);
+        $this->email = $this->email !== null && trim($this->email) !== '' ? Str::lower(trim($this->email)) : null;
+
+        if ($user->role === 'staff') {
+            $this->nickname = trim((string) $this->nickname);
+            $this->title = trim((string) $this->title);
+            $this->bio = trim((string) $this->bio);
+        }
+
         $rules = [
-            'name' => 'required|string|min:3|max:100',
+            'name' => ['required', 'string', 'min:3', 'max:100'],
             'phone' => [
                 'required',
                 'string',
                 'min:9',
                 'max:20',
+                'regex:/^[0-9]{9,15}$/',
                 Rule::unique('users', 'phone')->ignore($user->id),
             ],
             'email' => [
@@ -75,32 +90,37 @@ class UserProfile extends Component
         ];
 
         if ($user->role === 'staff') {
-            $rules['nickname'] = 'nullable|string|max:50';
-            $rules['title'] = 'nullable|string|max:100';
-            $rules['bio'] = 'nullable|string|max:300';
+            $rules['nickname'] = ['required', 'string', 'min:2', 'max:50'];
+            $rules['title'] = ['required', 'string', 'min:2', 'max:100'];
+            $rules['bio'] = ['nullable', 'string', 'max:300'];
         }
 
         $messages = [
             'name.required' => 'Nama lengkap wajib diisi.',
             'name.min' => 'Nama minimal 3 karakter.',
             'phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
+            'phone.regex' => 'Format nomor WhatsApp hanya boleh angka valid.',
             'phone.unique' => 'Nomor WhatsApp ini sudah digunakan oleh akun lain.',
             'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Alamat email ini sudah digunakan oleh akun lain.',
+            'nickname.required' => 'Nama panggilan groomer wajib diisi.',
+            'nickname.min' => 'Nama panggilan minimal 2 karakter.',
+            'title.required' => 'Spesialisasi / jabatan groomer wajib diisi.',
+            'title.min' => 'Spesialisasi minimal 2 karakter.',
         ];
 
         $this->validate($rules, $messages);
 
         $user->name = $this->name;
         $user->phone = $this->phone;
-        $user->email = $this->email ?: null;
+        $user->email = $this->email;
         $user->save();
 
         if ($user->role === 'staff' && $user->staffProfile) {
             $user->staffProfile->update([
                 'nickname' => $this->nickname,
                 'title' => $this->title,
-                'bio' => $this->bio,
+                'bio' => $this->bio !== '' ? $this->bio : null,
             ]);
         }
 
@@ -144,7 +164,6 @@ class UserProfile extends Component
 
         $user = Auth::user();
 
-        // Validate base64 image data
         if (! preg_match('/^data:image\/(\w+);base64,/', $base64Data, $matches)) {
             $this->addError('avatar', 'Format gambar tidak valid.');
 
@@ -167,7 +186,6 @@ class UserProfile extends Component
             return;
         }
 
-        // Limit size to max 3MB
         if (strlen($decodedData) > 3 * 1024 * 1024) {
             $this->addError('avatar', 'Ukuran foto maksimal adalah 3 MB.');
 
@@ -184,7 +202,6 @@ class UserProfile extends Component
                 mkdir($avatarDir, 0755, true);
             }
 
-            // Delete old avatar file if exists on local disk
             if ($user->avatar && ! str_starts_with($user->avatar, 'data:image/') && file_exists(public_path($user->avatar))) {
                 @unlink(public_path($user->avatar));
             }
@@ -197,15 +214,18 @@ class UserProfile extends Component
         $user->avatar = $storedAvatarValue;
         $user->save();
 
-        // If staff, also mirror to staffProfile avatar for consistent public display
         if ($user->role === 'staff' && $user->staffProfile) {
             $user->staffProfile->update([
                 'avatar' => $storedAvatarValue,
             ]);
         }
 
+        $freshUrl = $user->fresh()->avatar_url;
+        $cacheBustedUrl = $freshUrl && ! str_starts_with($freshUrl, 'data:') ? $freshUrl.'?v='.time() : $freshUrl;
+
         $message = 'Foto profil berhasil disimpan dan diperbarui.';
         session()->flash('profile_success', $message);
+        $this->dispatch('avatar-updated', url: $cacheBustedUrl);
         $this->dispatch('toast', type: 'success', message: $message);
     }
 
@@ -230,6 +250,7 @@ class UserProfile extends Component
 
         $message = 'Foto profil telah dihapus dan dikembalikan ke inisial nama.';
         session()->flash('profile_success', $message);
+        $this->dispatch('avatar-updated', url: null);
         $this->dispatch('toast', type: 'success', message: $message);
     }
 
@@ -239,8 +260,20 @@ class UserProfile extends Component
 
         $stats = [];
         if ($user->role === 'customer') {
-            $stats['total_tickets'] = Appointment::where('customer_phone', $user->phone)->count();
-            $stats['active_tickets'] = Appointment::where('customer_phone', $user->phone)
+            $userPhone = trim((string) ($user->phone ?? ''));
+            $scopeToOwner = function ($query) use ($user, $userPhone): void {
+                $query->where('user_id', $user->id);
+
+                if ($userPhone !== '') {
+                    $query->orWhere(function ($legacy) use ($userPhone): void {
+                        $legacy->whereNull('user_id')
+                            ->where('customer_phone', $userPhone);
+                    });
+                }
+            };
+
+            $stats['total_tickets'] = Appointment::where($scopeToOwner)->count();
+            $stats['active_tickets'] = Appointment::where($scopeToOwner)
                 ->whereIn('status', ['pending', 'serving'])
                 ->count();
         } elseif ($user->role === 'staff') {

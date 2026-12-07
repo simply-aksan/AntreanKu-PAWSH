@@ -2,31 +2,36 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable([
-    'user_id',
-    'ticket_number',
-    'tracking_code',
-    'customer_name',
-    'customer_phone',
-    'pet_name',
-    'pet_type',
-    'staff_id',
-    'service_id',
-    'booking_date',
-    'time_slot',
-    'type',
-    'status',
-    'notes',
-])]
 class Appointment extends Model
 {
     use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'ticket_number',
+        'tracking_code',
+        'customer_name',
+        'customer_phone',
+        'pet_name',
+        'pet_type',
+        'staff_id',
+        'service_id',
+        'service_name',
+        'service_price',
+        'booking_date',
+        'time_slot',
+        'type',
+        'status',
+        'notes',
+    ];
 
     /**
      * @return array<string, string>
@@ -35,27 +40,48 @@ class Appointment extends Model
     {
         return [
             'booking_date' => 'date',
+            'service_price' => 'integer',
         ];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function staff(): BelongsTo
     {
-        return $this->belongsTo(StaffProfile::class, 'staff_id');
+        return $this->belongsTo(StaffProfile::class, 'staff_id')->withTrashed();
     }
 
     public function service(): BelongsTo
     {
-        return $this->belongsTo(Service::class);
+        return $this->belongsTo(Service::class)->withTrashed();
     }
 
     public function transaction(): HasOne
     {
         return $this->hasOne(Transaction::class);
+    }
+
+    /**
+     * Resolve immutable service name snapshot with fallback to related service.
+     */
+    public function getResolvedServiceNameAttribute(): string
+    {
+        return $this->service_name ?: ($this->service?->name ?? 'Layanan Terarsip');
+    }
+
+    /**
+     * Resolve immutable service price snapshot with fallback to related service.
+     */
+    public function getResolvedServicePriceAttribute(): int
+    {
+        if ($this->service_price !== null) {
+            return (int) $this->service_price;
+        }
+
+        return (int) ($this->service?->price ?? 0);
     }
 
     public function getMaskedPhoneAttribute(): string

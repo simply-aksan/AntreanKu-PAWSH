@@ -29,18 +29,19 @@ class TicketStatus extends Component
     }
 
     /**
-     * Count how many appointments are ahead of this ticket today.
+     * Count how many active appointments are ahead of this pending ticket for the same staff today.
      */
     #[Computed]
     public function queuesAheadCount(): int
     {
         $app = $this->appointment;
-        if (! $app || ! in_array($app->status, ['pending', 'serving'], true)) {
+        if (! $app || $app->status !== 'pending') {
             return 0;
         }
 
         return Appointment::whereDate('booking_date', $app->booking_date)
-            ->where('status', 'pending')
+            ->where('staff_id', $app->staff_id)
+            ->whereIn('status', ['pending', 'serving'])
             ->where('time_slot', '<', $app->time_slot)
             ->count();
     }

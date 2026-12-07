@@ -181,9 +181,10 @@
                         @endif
 
                         <!-- Camera Quick Action Button -->
-                        <button 
+                        <button
                             type="button"
                             @click="$refs.avatarFileInput.click()"
+                            aria-label="Ganti atau unggah foto profil"
                             class="absolute -bottom-2 -right-2 p-2 rounded-xl border-2 border-black bg-[#FFBA08] hover:bg-[#2D6A4F] text-black hover:text-[#FAF0CA] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all hover:scale-105"
                             title="Ganti / Unggah Foto Profil"
                         >
@@ -193,28 +194,28 @@
 
                     <!-- Photo Management Buttons -->
                     <div class="flex items-center gap-2 pt-1">
-                        <input 
-                            type="file" 
-                            x-ref="avatarFileInput" 
-                            @change="handleFileSelect($event)" 
-                            accept="image/png, image/jpeg, image/jpg, image/webp" 
+                        <input
+                            type="file"
+                            x-ref="avatarFileInput"
+                            @change="handleFileSelect($event)"
+                            accept="image/png, image/jpeg, image/jpg, image/webp"
                             class="hidden"
                         >
-                        <button 
+                        <button
                             type="button"
                             @click="$refs.avatarFileInput.click()"
-                            class="px-3 py-1.5 rounded-lg border-2 border-black bg-stone-100 hover:bg-[#FAF0CA] text-stone-800 font-display font-black text-[11px] uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-all"
+                            class="px-3 py-1.5 rounded-lg border-2 border-black bg-stone-100 hover:bg-[#FAF0CA] text-stone-800 font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 cursor-pointer transition-all"
                         >
                             <x-lucide-upload class="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>{{ $user->avatar ? 'Ganti Foto' : 'Unggah Foto' }}</span>
                         </button>
 
                         @if ($user->avatar)
-                            <button 
+                            <button
                                 type="button"
                                 wire:click="deleteAvatar"
                                 wire:confirm="Apakah Anda yakin ingin menghapus foto profil ini?"
-                                class="px-3 py-1.5 rounded-lg border-2 border-black bg-red-50 hover:bg-red-100 text-red-600 font-display font-black text-[11px] uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1 cursor-pointer transition-all"
+                                class="px-3 py-1.5 rounded-lg border-2 border-black bg-red-50 hover:bg-red-100 text-red-700 font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1 cursor-pointer transition-all"
                             >
                                 <x-lucide-trash-2 class="w-3.5 h-3.5" />
                                 <span>Hapus</span>
@@ -223,7 +224,7 @@
                     </div>
 
                     @error('avatar')
-                        <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                        <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                     @enderror
 
                     <div>
@@ -261,129 +262,7 @@
                 </div>
             </div>
 
-            <!-- ================= AVATAR CUSTOMIZER / CROP & SIZE MODAL ================= -->
-            <div 
-                x-show="showModal" 
-                x-cloak 
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0"
-                x-transition:enter-end="opacity-100"
-                x-transition:leave="transition ease-in duration-150"
-                x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
-            >
-                <div 
-                    @click.away="showModal = false"
-                    class="max-w-md w-full bg-white border-3 border-black rounded-3xl p-6 shadow-[8px_8px_0px_0px_#121212] space-y-5 relative"
-                >
-                    <!-- Modal Header -->
-                    <div class="flex items-center justify-between border-b-2 border-black/10 pb-3">
-                        <div class="flex items-center gap-2">
-                            <x-lucide-crop class="w-5 h-5 text-[#2D6A4F] stroke-[2.5]" />
-                            <h3 class="font-display font-black text-lg text-black">Sesuaikan Ukuran Foto</h3>
-                        </div>
-                        <button 
-                            type="button" 
-                            @click="showModal = false" 
-                            class="p-1 rounded-lg border-2 border-black hover:bg-stone-100 cursor-pointer"
-                        >
-                            <x-lucide-x class="w-4 h-4 stroke-[2.5]" />
-                        </button>
-                    </div>
-
-                    <!-- Canvas Interactive Preview Box -->
-                    <div class="flex flex-col items-center gap-3">
-                        <p class="text-xs font-semibold text-stone-600 text-center">
-                            Geser gambar untuk mengatur posisi & gunakan slider di bawah untuk mengatur ukuran/zoom.
-                        </p>
-
-                        <!-- Rounded Viewport Box -->
-                        <div 
-                            class="w-64 h-64 rounded-3xl border-3 border-black overflow-hidden relative shadow-[4px_4px_0px_0px_#000] bg-[#FAF0CA] flex items-center justify-center cursor-move select-none touch-none"
-                            @mousedown="startDrag($event)"
-                            @mousemove="onDrag($event)"
-                            @mouseup="endDrag()"
-                            @mouseleave="endDrag()"
-                            @touchstart="startDrag($event)"
-                            @touchmove="onDrag($event)"
-                            @touchend="endDrag()"
-                        >
-                            <canvas x-ref="previewCanvas" width="400" height="400" class="w-full h-full object-cover pointer-events-none"></canvas>
-                            <div class="absolute inset-0 pointer-events-none rounded-3xl border-2 border-dashed border-black/40"></div>
-                        </div>
-                    </div>
-
-                    <!-- Zoom / Size Customizer -->
-                    <div class="space-y-2 bg-[#FDFBF7] p-3.5 rounded-2xl border-2 border-black">
-                        <div class="flex items-center justify-between text-xs font-bold text-black">
-                            <span class="flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
-                                <x-lucide-zoom-in class="w-3.5 h-3.5 text-[#2D6A4F]" />
-                                <span>Ukuran / Skala Foto</span>
-                            </span>
-                            <span class="font-mono font-black" x-text="zoom + '%'"></span>
-                        </div>
-                        
-                        <div class="flex items-center gap-2">
-                            <button 
-                                type="button" 
-                                @click="changeZoom(-15)"
-                                class="p-2 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] shadow-[1.5px_1.5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
-                                title="Perkecil Ukuran"
-                            >
-                                <x-lucide-minus class="w-4 h-4 stroke-[2.5]" />
-                            </button>
-                            
-                            <input 
-                                type="range" 
-                                min="50" 
-                                max="250" 
-                                step="5" 
-                                x-model.number="zoom" 
-                                @input="drawCanvas()" 
-                                class="w-full accent-[#2D6A4F] cursor-pointer"
-                            >
-
-                            <button 
-                                type="button" 
-                                @click="changeZoom(15)"
-                                class="p-2 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] shadow-[1.5px_1.5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
-                                title="Perbesar Ukuran"
-                            >
-                                <x-lucide-plus class="w-4 h-4 stroke-[2.5]" />
-                            </button>
-
-                            <button 
-                                type="button" 
-                                @click="resetTransform()"
-                                class="p-2 rounded-xl border-2 border-black bg-white hover:bg-stone-100 shadow-[1.5px_1.5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer"
-                                title="Reset Ukuran & Posisi"
-                            >
-                                <x-lucide-rotate-ccw class="w-4 h-4 stroke-[2.5]" />
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Modal Actions -->
-                    <div class="flex items-center justify-end gap-3 pt-2">
-                        <button 
-                            type="button" 
-                            @click="showModal = false"
-                            class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-100 text-stone-700 font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] cursor-pointer"
-                        >
-                            Batal
-                        </button>
-                        <button 
-                            type="button" 
-                            @click="applyAvatar()"
-                            class="px-5 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] hover:bg-[#2D6A4F] text-black hover:text-[#FAF0CA] font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-1.5 cursor-pointer transition-all"
-                        >
-                            <x-lucide-check class="w-4 h-4 stroke-[2.5]" />
-                            <span>Gunakan Foto Ini</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+            @include('livewire.partials.avatar-cropper-modal')
 
             <!-- Role Metrics / Stats Widget -->
             <div class="border-2 border-black rounded-2xl bg-[#FAF0CA] p-5 shadow-[4px_4px_0px_0px_#121212] space-y-3">
@@ -453,54 +332,55 @@
                 </div>
 
                 <form wire:submit.prevent="updateProfile" class="space-y-5">
-                    
+
                     <!-- Nama Lengkap -->
                     <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Nama Lengkap *
+                        <label for="profile-name" class="block font-bold uppercase tracking-wider text-black text-xs">
+                            Nama Lengkap <span class="text-red-700">*</span>
                         </label>
-                        <input 
-                            type="text" 
+                        <input
+                            id="profile-name"
+                            type="text"
                             wire:model="name"
                             class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                             placeholder="Contoh: Budi Santoso"
                         >
                         @error('name')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                            <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                         @enderror
                     </div>
 
                     <!-- Grid: Phone & Email -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Nomor HP / WhatsApp -->
                         <div class="space-y-1.5">
-                            <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                                Nomor WhatsApp / HP *
+                            <label for="profile-phone" class="block font-bold uppercase tracking-wider text-black text-xs">
+                                Nomor WhatsApp / HP <span class="text-red-700">*</span>
                             </label>
-                            <input 
-                                type="text" 
+                            <input
+                                id="profile-phone"
+                                type="tel"
                                 wire:model="phone"
                                 class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                                 placeholder="Contoh: 081234567890"
                             >
                             @error('phone')
-                                <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                                <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                             @enderror
                         </div>
 
-                        <!-- Email -->
                         <div class="space-y-1.5">
-                            <label class="block font-bold uppercase tracking-wider text-black text-xs">
+                            <label for="profile-email" class="block font-bold uppercase tracking-wider text-black text-xs">
                                 Alamat Email (Opsional)
                             </label>
-                            <input 
-                                type="email" 
+                            <input
+                                id="profile-email"
+                                type="email"
                                 wire:model="email"
                                 class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
-                                placeholder="Contoh: nama@domain.com"
+                                placeholder="Contoh: nama@gmail.com"
                             >
                             @error('email')
-                                <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                                <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -515,48 +395,51 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div class="space-y-1.5">
-                                    <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                                        Nama Panggilan (Groomer)
+                                    <label for="profile-nickname" class="block font-bold uppercase tracking-wider text-black text-xs">
+                                        Nama Panggilan (Groomer) <span class="text-red-700">*</span>
                                     </label>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        id="profile-nickname"
+                                        type="text"
                                         wire:model="nickname"
                                         class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                                         placeholder="Contoh: Kak Sari"
                                     >
                                     @error('nickname')
-                                        <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                                        <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                                     @enderror
                                 </div>
 
                                 <div class="space-y-1.5">
-                                    <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                                        Spesialisasi / Jabatan
+                                    <label for="profile-title" class="block font-bold uppercase tracking-wider text-black text-xs">
+                                        Spesialisasi / Jabatan <span class="text-red-700">*</span>
                                     </label>
-                                    <input 
-                                        type="text" 
+                                    <input
+                                        id="profile-title"
+                                        type="text"
                                         wire:model="title"
                                         class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
                                         placeholder="Contoh: Senior Feline Specialist"
                                     >
                                     @error('title')
-                                        <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                                        <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                                     @enderror
                                 </div>
                             </div>
 
                             <div class="space-y-1.5">
-                                <label class="block font-bold uppercase tracking-wider text-black text-xs">
+                                <label for="profile-bio" class="block font-bold uppercase tracking-wider text-black text-xs">
                                     Bio Singkat
                                 </label>
-                                <textarea 
+                                <textarea
+                                    id="profile-bio"
                                     wire:model="bio"
                                     rows="2"
                                     class="w-full text-sm font-medium px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden resize-none"
                                     placeholder="Ceritakan sedikit keahlian Anda merawat anabul..."
                                 ></textarea>
                                 @error('bio')
-                                    <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
+                                    <span class="text-xs font-bold text-red-700 block">{{ $message }}</span>
                                 @enderror
                             </div>
                         </div>
@@ -578,88 +461,7 @@
                 </form>
             </div>
 
-            <!-- Section 2: Keamanan Akun & Ubah Kata Sandi -->
-            <div class="border-3 border-black rounded-3xl bg-white p-6 sm:p-8 shadow-[6px_6px_0px_0px_#121212] space-y-6">
-                
-                <div class="flex items-center justify-between border-b-2 border-black/10 pb-4">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-[#FAF0CA] border-2 border-black flex items-center justify-center shadow-[1.5px_1.5px_0px_0px_#000]">
-                            <x-lucide-shield-alert class="w-4 h-4 text-black stroke-[2.5]" />
-                        </div>
-                        <div>
-                            <h2 class="font-display font-black text-lg text-black">Keamanan & Kata Sandi</h2>
-                            <p class="text-xs text-stone-600 font-medium">Ubah kata sandi untuk mengamankan akses akun Anda.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <form wire:submit.prevent="updatePassword" class="space-y-4">
-                    
-                    <!-- Kata Sandi Saat Ini -->
-                    <div class="space-y-1.5">
-                        <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                            Kata Sandi Saat Ini *
-                        </label>
-                        <input 
-                            type="password" 
-                            wire:model="current_password"
-                            class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
-                            placeholder="Ketik kata sandi saat ini..."
-                        >
-                        @error('current_password')
-                            <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <!-- Grid: Password Baru & Konfirmasi -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                                Kata Sandi Baru *
-                            </label>
-                            <input 
-                                type="password" 
-                                wire:model="new_password"
-                                class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
-                                placeholder="Minimal 6 karakter..."
-                            >
-                            @error('new_password')
-                                <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label class="block font-bold uppercase tracking-wider text-black text-xs">
-                                Konfirmasi Kata Sandi Baru *
-                            </label>
-                            <input 
-                                type="password" 
-                                wire:model="new_password_confirmation"
-                                class="w-full text-sm font-semibold px-4 py-2.5 rounded-xl border-2 border-black bg-[#FDFBF7] shadow-[2px_2px_0px_0px_#000] focus:shadow-[4px_4px_0px_0px_#000] focus:outline-hidden"
-                                placeholder="Ulangi kata sandi baru..."
-                            >
-                            @error('new_password_confirmation')
-                                <span class="text-xs font-bold text-[#F28482] block">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <!-- Submit Password Button -->
-                    <div class="flex items-center justify-end pt-2">
-                        <button 
-                            type="submit"
-                            wire:loading.attr="disabled"
-                            class="px-5 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer flex items-center gap-2 transition-all disabled:opacity-50"
-                        >
-                            <x-lucide-lock class="w-4 h-4 stroke-[2.5]" />
-                            <span wire:loading.remove wire:target="updatePassword">Ubah Kata Sandi</span>
-                            <span wire:loading wire:target="updatePassword">Menyimpan...</span>
-                        </button>
-                    </div>
-
-                </form>
-
-            </div>
+            @include('livewire.partials.profile-password-card')
 
         </div>
 

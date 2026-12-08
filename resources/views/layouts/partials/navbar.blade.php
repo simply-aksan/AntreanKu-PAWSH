@@ -59,57 +59,57 @@
     @keydown.escape.window="mobileMenuOpen = false"
     class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-3 border-black print:hidden"
 >
-    <!-- Top Notice Banner (Contained Inside Header Landmark) -->
-    <div class="bg-[#2D6A4F] border-b-2 border-black px-4 py-1.5 text-center text-xs font-bold tracking-wider uppercase text-[#FDFBF7] flex items-center justify-center gap-2 shadow-xs">
+    <!-- Top Notice Banner (Contained Inside Header Landmark, wraps cleanly on 320px) -->
+    <div class="bg-[#2D6A4F] border-b-2 border-black px-3 sm:px-4 py-1.5 text-center text-[11px] sm:text-xs font-bold tracking-wide uppercase text-[#FDFBF7] flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 shadow-xs">
         <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#FFBA08] border border-black animate-ping shrink-0" aria-hidden="true"></span>
-        <span class="tracking-wide">
-            <span class="hidden sm:inline">AntreanKu Engine &bull; </span>Official Business Template: PAWSH! Pet Care &amp; Grooming Studio
+        <span>
+            <span class="hidden md:inline">AntreanKu Engine &bull; </span>Official Business Template: PAWSH! Studio
         </span>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-20 gap-4">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
 
-            <!-- LEFT CLUSTER: BRAND + NAVIGATION TABS -->
-            <div class="flex items-center gap-4 lg:gap-6 shrink-0">
-                <a href="{{ $brandUrl }}" class="flex items-center gap-3 group shrink-0">
-                    <div class="w-12 h-12 bg-white border-2 border-black rounded-xl shadow-[3px_3px_0px_0px_#121212] p-1 flex items-center justify-center transition-transform group-hover:translate-x-[-1px] group-hover:translate-y-[-1px]">
+            <!-- LEFT CLUSTER: BRAND + DESKTOP NAVIGATION TABS -->
+            <div class="flex items-center gap-3 lg:gap-5 min-w-0">
+                <a href="{{ $brandUrl }}" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_0px_#121212] sm:shadow-[3px_3px_0px_0px_#121212] p-1 flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-[-1px] group-hover:translate-y-[-1px]">
                         <img src="{{ asset('assets/PAWSH_logo.svg') }}" alt="PAWSH! Logo" class="w-full h-full object-contain">
                     </div>
-                    <div class="flex flex-col">
-                        <span class="font-display font-black text-2xl tracking-tight text-black leading-none">PAWSH!</span>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F]">{{ $brandSubtitle }}</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-display font-black text-lg sm:text-2xl tracking-tight text-black leading-none truncate">PAWSH!</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#2D6A4F] truncate">{{ $brandSubtitle }}</span>
                     </div>
                 </a>
 
-                <div class="hidden md:block h-8 w-[2px] bg-black/20" aria-hidden="true"></div>
+                <div class="hidden lg:block h-8 w-[2px] bg-black/20 shrink-0" aria-hidden="true"></div>
 
-                <!-- Desktop Navigation Tabs -->
-                <nav class="hidden md:flex items-center gap-2" aria-label="Navigasi Utama">
+                <!-- Desktop Navigation Tabs (lg+ so 768px tablet uses clean drawer without overflow) -->
+                <nav class="hidden lg:flex items-center gap-2 shrink-0" aria-label="Navigasi Utama">
                     @if ($userRole === 'owner')
-                        <a href="{{ route('owner') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA] text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('owner') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA] text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-shield-check class="w-4 h-4 stroke-[2.5]" />
                             <span>Panel Owner</span>
                         </a>
-                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#BEE1E6]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#BEE1E6]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" />
                             <span>Meja Kasir</span>
                         </a>
                     @elseif ($userRole === 'staff')
-                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-2">
+                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-2 whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-[#2D6A4F] animate-pulse" aria-hidden="true"></span>
                             <x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" />
                             <span>Meja Kasir &amp; Antrean</span>
                         </a>
                     @elseif ($userRole === 'customer')
-                        <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             Beranda
                         </a>
-                        <a href="{{ route('customer-dashboard') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#A7D7C5]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('customer-dashboard') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#A7D7C5]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-ticket class="w-4 h-4 text-[#2D6A4F] stroke-[2.5]" />
                             <span>Antrean Saya</span>
                         </a>
-                        <a href="{{ route('booking') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 transition-all {{ request()->routeIs('booking') ? 'bg-[#FFBA08] text-black' : 'bg-stone-50 hover:bg-[#FFBA08] text-stone-800' }}">
+                        <a href="{{ route('booking') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 whitespace-nowrap transition-all {{ request()->routeIs('booking') ? 'bg-[#FFBA08] text-black' : 'bg-stone-50 hover:bg-[#FFBA08] text-stone-800' }}">
                             <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                             <span>Pesan Antrean</span>
                         </a>
@@ -121,7 +121,7 @@
                                 :class="activeTab === 'beranda'
                                     ? 'bg-[#FAF0CA] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black'
                                     : 'border-transparent text-stone-700 hover:border-black hover:bg-[#FAF0CA]/50 font-bold'"
-                                class="px-3.5 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider transition-all"
+                                class="px-3 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider whitespace-nowrap transition-all"
                             >
                                 Beranda
                             </a>
@@ -131,36 +131,36 @@
                                 :class="activeTab === 'katalog'
                                     ? 'bg-[#FAF0CA] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black'
                                     : 'border-transparent text-stone-700 hover:border-black hover:bg-[#FAF0CA]/50 font-bold'"
-                                class="px-3.5 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider transition-all"
+                                class="px-3 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider whitespace-nowrap transition-all"
                             >
                                 Katalog Layanan
                             </a>
                         @else
-                            <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 transition-all">
+                            <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
                                 Beranda
                             </a>
-                            <a href="{{ route('home') }}#katalog" class="px-3.5 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 transition-all">
+                            <a href="{{ route('home') }}#katalog" class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
                                 Katalog Layanan
                             </a>
                         @endif
-                        <a href="{{ route('check-ticket') }}" class="px-3.5 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider transition-all {{ $isCheckTicket ? 'bg-[#A7D7C5] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black' : 'border-transparent text-stone-700 hover:border-black hover:bg-[#A7D7C5]/40 font-bold' }}">
+                        <a href="{{ route('check-ticket') }}" class="px-3 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ $isCheckTicket ? 'bg-[#A7D7C5] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black' : 'border-transparent text-stone-700 hover:border-black hover:bg-[#A7D7C5]/40 font-bold' }}">
                             Cek Tiket
                         </a>
                     @endif
                 </nav>
             </div>
 
-            <!-- RIGHT CLUSTER: DESKTOP ACTIONS + MOBILE CONTROLS -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <div class="hidden md:flex items-center gap-3">
+            <!-- RIGHT CLUSTER: DESKTOP ACTIONS + MOBILE/TABLET CONTROLS -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div class="hidden lg:flex items-center gap-2.5">
                     @guest
-                        <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px]">
+                        <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
                             Masuk
                         </a>
-                        <a href="{{ route('register') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px]">
+                        <a href="{{ route('register') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
                             Daftar
                         </a>
-                        <a href="{{ route('booking') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#121212] transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5">
+                        <a href="{{ route('booking') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#121212] transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5 whitespace-nowrap">
                             <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                             <span>Ambil Antrean</span>
                         </a>
@@ -192,7 +192,7 @@
 
                             <form method="POST" action="{{ route('logout') }}" class="inline">
                                 @csrf
-                                <button type="submit" class="px-3 py-2 rounded-xl border-2 border-black bg-white hover:bg-red-50 text-red-700 font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5 cursor-pointer" title="Keluar dari akun">
+                                <button type="submit" class="px-3 py-2 rounded-xl border-2 border-black bg-white hover:bg-red-50 text-red-700 font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="Keluar dari akun">
                                     <x-lucide-log-out class="w-3.5 h-3.5 stroke-[2.5]" />
                                     <span>Logout</span>
                                 </button>
@@ -201,19 +201,19 @@
                     @endguest
                 </div>
 
-                <!-- Mobile Quick CTA (Only for Guest & Customer, hidden for Staff/Owner) -->
+                <!-- Mobile & Tablet Quick CTA (Only for Guest & Customer, hidden for Staff/Owner) -->
                 @if (! in_array($userRole, ['owner', 'staff'], true))
-                    <a href="{{ route('booking') }}" class="md:hidden min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 shrink-0">
+                    <a href="{{ route('booking') }}" class="lg:hidden min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                         <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                         <span>Antre</span>
                     </a>
                 @endif
 
-                <!-- Mobile Hamburger Toggle -->
+                <!-- Mobile & Tablet Hamburger Toggle -->
                 <button
                     type="button"
                     @click="mobileMenuOpen = !mobileMenuOpen"
-                    class="md:hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl border-2 border-black bg-white text-black shadow-[2.5px_2.5px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all hover:bg-[#FAF0CA] flex items-center justify-center shrink-0"
+                    class="lg:hidden min-h-[44px] min-w-[44px] p-2.5 rounded-xl border-2 border-black bg-white text-black shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] cursor-pointer transition-all hover:bg-[#FAF0CA] flex items-center justify-center shrink-0"
                     :aria-expanded="mobileMenuOpen.toString()"
                     aria-label="Buka Menu Navigasi"
                 >

@@ -43,8 +43,7 @@ function mountPawshCatViewer(container) {
     renderer.domElement.style.cursor = 'grab';
     renderer.domElement.setAttribute('aria-label', 'Model 3D interaktif kucing oren PAWSH! yang dapat diputar dan dizoom');
 
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    container.replaceChildren(renderer.domElement);
 
     // Warm Botanical Studio Lighting Rig
     const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xe8dcc4, 1.35);

@@ -17,32 +17,32 @@
                     Sistem manajemen reservasi dan tiket antrean cerdas berbasis waktu. Didesain menggunakan arsitektur modular AntreanKu untuk bisnis jasa, dilengkapi model 3D interaktif dan proteksi anti double-booking.
                 </p>
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 border-2 border-black rounded-lg bg-[#FAF0CA] text-black text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000]">
-                    <span class="w-2 h-2 rounded-full bg-[#2D6A4F]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#2D6A4F] shrink-0"></span>
                     <span>09:00 - 21:00 WIB &bull; Buka Setiap Hari</span>
                 </div>
             </div>
 
             <!-- Col 2: Akses Pelanggan -->
-            <div class="space-y-3">
+            <div class="space-y-2">
                 <p class="font-display font-black text-sm uppercase tracking-wider text-black">Akses Pelanggan</p>
-                <ul class="space-y-2 text-xs font-bold">
-                    <li><a href="{{ route('home') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Beranda & Menu</a></li>
-                    <li><a href="{{ route('booking') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Ambil Antrean Baru</a></li>
-                    <li><a href="{{ route('check-ticket') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Cek Status Tiket Publik</a></li>
-                    <li><a href="{{ route('customer-dashboard') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Dashboard Pelanggan</a></li>
+                <ul class="space-y-1 text-xs font-bold">
+                    <li><a href="{{ route('home') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Beranda &amp; Menu</a></li>
+                    <li><a href="{{ route('booking') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Ambil Antrean Baru</a></li>
+                    <li><a href="{{ route('check-ticket') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Cek Status Tiket Publik</a></li>
+                    <li><a href="{{ route('customer-dashboard') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Dashboard Pelanggan</a></li>
                 </ul>
             </div>
 
             <!-- Col 3: Portal Staf & Owner -->
-            <div class="space-y-3">
+            <div class="space-y-2">
                 <p class="font-display font-black text-sm uppercase tracking-wider text-black">Akses Internal</p>
-                <ul class="space-y-2 text-xs font-bold">
-                    <li><a href="{{ route('workstation') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Konsol Meja Kasir</a></li>
-                    <li><a href="{{ route('owner') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Panel Manajemen Owner</a></li>
+                <ul class="space-y-1 text-xs font-bold">
+                    <li><a href="{{ route('workstation') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Konsol Meja Kasir</a></li>
+                    <li><a href="{{ route('owner') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Panel Manajemen Owner</a></li>
                     @guest
-                        <li><a href="{{ route('login') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Masuk Akun</a></li>
+                        <li><a href="{{ route('login') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Masuk Akun</a></li>
                     @else
-                        <li><a href="{{ route('profile') }}" class="text-stone-700 hover:text-black hover:underline inline-flex items-center gap-1.5 py-1"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F]" /> Kelola Akun</a></li>
+                        <li><a href="{{ route('profile') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Kelola Akun</a></li>
                     @endguest
                 </ul>
             </div>

@@ -8,7 +8,7 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100 translate-y-0"
     x-transition:leave-end="opacity-0 -translate-y-2"
-    class="md:hidden border-t-2 border-black bg-[#FDFBF7] shadow-[0px_8px_16px_rgba(0,0,0,0.12)] px-4 py-5"
+    class="lg:hidden border-t-2 border-black bg-[#FDFBF7] shadow-[0px_8px_16px_rgba(0,0,0,0.12)] px-4 py-5"
 >
     <div class="flex flex-col gap-3">
         @auth

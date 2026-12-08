@@ -3,15 +3,15 @@
     <section id="beranda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 relative">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <!-- Left Column: Copywriting & CTA -->
-            <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-black bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212]">
-                    <x-lucide-paw-print class="w-4 h-4 text-[#2D6A4F] stroke-[2.5]" />
-                    <span class="font-display font-black text-xs uppercase tracking-wider text-black">AntreanKu Template &bull; PAWSH! Pet Studio</span>
+            <div class="lg:col-span-7 space-y-6 min-w-0">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 border-black bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] max-w-full">
+                    <x-lucide-paw-print class="w-4 h-4 text-[#2D6A4F] stroke-[2.5] shrink-0" />
+                    <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-wider text-black">AntreanKu &bull; PAWSH! Studio</span>
                 </div>
 
-                <h1 class="font-display text-4xl sm:text-6xl font-black text-black leading-[1.08] tracking-tight">
+                <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-black text-black leading-[1.08] tracking-tight">
                     Grooming Nyaman, <br class="hidden sm:inline">
-                    <span class="inline-block bg-[#FFBA08] px-3.5 py-1 border-3 border-black rounded-xl shadow-[4px_4px_0px_0px_#121212] rotate-[-1deg] mt-1">
+                    <span class="inline-block bg-[#FFBA08] px-3 sm:px-3.5 py-1 border-3 border-black rounded-xl shadow-[4px_4px_0px_0px_#121212] sm:rotate-[-1deg] mt-1 max-w-full">
                         Tanpa Antre Lama.
                     </span>
                 </h1>
@@ -22,92 +22,94 @@
 
                 <!-- Action Buttons -->
                 <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="{{ route('booking') }}" class="px-7 py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#121212] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#121212] flex items-center gap-2.5">
+                    <a href="{{ route('booking') }}" class="min-h-[48px] px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#121212] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#121212] inline-flex items-center gap-2.5">
                         <x-lucide-calendar-plus class="w-5 h-5 stroke-[2.5]" />
                         <span>Pesan Slot Sekarang</span>
                     </a>
                 </div>
 
                 <!-- Features Pill Badges (Matcha & Honey Palette) -->
-                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-4 max-w-lg">
-                    <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#D8F3DC] shadow-[2px_2px_0px_0px_#121212] text-center">
-                        <span class="font-display font-black text-lg sm:text-xl text-[#2D6A4F] block">30 Mnt</span>
-                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Slot Terukur</span>
+                <div class="grid grid-cols-3 gap-1.5 sm:gap-3 pt-4 max-w-lg">
+                    <div class="border-2 border-black rounded-xl p-2 sm:p-3 bg-[#D8F3DC] shadow-[2px_2px_0px_0px_#121212] text-center min-w-0">
+                        <span class="font-display font-black text-base sm:text-xl text-[#2D6A4F] block">30 Mnt</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-tight sm:tracking-wider leading-tight block">Slot Terukur</span>
                     </div>
-                    <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#BEE1E6] shadow-[2px_2px_0px_0px_#121212] text-center">
-                        <span class="font-display font-black text-lg sm:text-xl text-black block">100%</span>
-                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Anti Bentrok</span>
+                    <div class="border-2 border-black rounded-xl p-2 sm:p-3 bg-[#BEE1E6] shadow-[2px_2px_0px_0px_#121212] text-center min-w-0">
+                        <span class="font-display font-black text-base sm:text-xl text-black block">100%</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-tight sm:tracking-wider leading-tight block">Anti Bentrok</span>
                     </div>
-                    <div class="border-2 border-black rounded-xl p-2.5 sm:p-3 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] text-center">
-                        <span class="font-display font-black text-lg sm:text-xl text-[#2D6A4F] block">Live</span>
-                        <span class="text-[11px] font-bold text-black uppercase tracking-wider block">Tracking Tiket</span>
+                    <div class="border-2 border-black rounded-xl p-2 sm:p-3 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] text-center min-w-0">
+                        <span class="font-display font-black text-base sm:text-xl text-[#2D6A4F] block">Live</span>
+                        <span class="text-[11px] font-bold text-black uppercase tracking-tight sm:tracking-wider leading-tight block">Tracking</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right Column: Interactive 3D Model Card -->
-            <div class="lg:col-span-5 relative">
-                <div class="border-3 border-black rounded-2xl bg-white p-5 shadow-[8px_8px_0px_0px_#121212] space-y-4">
-                    <div class="flex items-center justify-between pb-3 border-b-2 border-black">
-                        <div class="flex items-center gap-2">
+            <div class="lg:col-span-5 relative min-w-0">
+                <div class="border-3 border-black rounded-2xl bg-white p-3.5 sm:p-5 shadow-[6px_6px_0px_0px_#121212] sm:shadow-[8px_8px_0px_0px_#121212] space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-black">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span class="w-3 h-3 rounded-full bg-[#F28482] border border-black"></span>
                             <span class="w-3 h-3 rounded-full bg-[#FFBA08] border border-black"></span>
                             <span class="w-3 h-3 rounded-full bg-[#A7D7C5] border border-black"></span>
                         </div>
                         <span class="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded border border-black bg-[#A7D7C5]">
-                            Model 3D Interaktif (Putar & Zoom)
+                            Model 3D Interaktif
                         </span>
                     </div>
 
                     <!-- 3D Model Canvas (Procedural Three.js Orange Tabby Cat) -->
-                    <div class="relative bg-gradient-to-b from-[#FDFBF7] via-[#FAF5EA] to-[#F3EBD8] border-2 border-black rounded-xl overflow-hidden">
-                        <div
-                            id="pawsh-cat-3d"
-                            class="w-full h-72 sm:h-80 relative select-none touch-none"
-                            role="img"
-                            aria-label="Model 3D Kucing Oren PAWSH! Interaktif"
-                        >
-                            <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-stone-600">
-                                Memuat Maskot 3D PAWSH!...
+                    <div class="border-2 border-black rounded-xl overflow-hidden">
+                        <div class="relative bg-gradient-to-b from-[#FDFBF7] via-[#FAF5EA] to-[#F3EBD8]">
+                            <div
+                                id="pawsh-cat-3d"
+                                class="w-full h-64 sm:h-72 relative select-none touch-none"
+                                role="img"
+                                aria-label="Model 3D Kucing Oren PAWSH! Interaktif"
+                            >
+                                <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-stone-600">
+                                    Memuat Maskot 3D PAWSH!...
+                                </div>
+                            </div>
+                            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+                                <span class="px-2.5 py-1 rounded-md border border-black bg-white text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1">
+                                    <x-lucide-cat class="w-3.5 h-3.5 text-[#2D6A4F]" />
+                                    <span>Oyen Mascot 3D</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded border border-black bg-[#FFBA08] text-[11px] font-bold text-black shadow-[1px_1px_0px_0px_#000]">
+                                    Putar, Zoom &amp; Klik
+                                </span>
                             </div>
                         </div>
-                        <div class="absolute top-2.5 right-2.5 flex items-center gap-1 z-10" role="group" aria-label="Pilih sudut pandang model 3D">
-                            <button type="button" data-cat-view="threeQuarter" aria-pressed="true" style="background-color: #FFBA08;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">3/4</button>
-                            <button type="button" data-cat-view="front" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Depan</button>
-                            <button type="button" data-cat-view="side" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Samping</button>
-                            <button type="button" data-cat-view="back" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Belakang</button>
-                        </div>
-                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                            <span class="px-2.5 py-1 rounded-md border border-black bg-white text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1">
-                                <x-lucide-cat class="w-3.5 h-3.5 text-[#2D6A4F]" />
-                                <span>Oyen Mascot 3D</span>
-                            </span>
-                            <span class="px-2 py-0.5 rounded border border-black bg-[#FFBA08] text-[11px] font-bold text-black shadow-[1px_1px_0px_0px_#000]">
-                                Putar, Zoom &amp; Klik
-                            </span>
+                        <div class="grid grid-cols-4 gap-1.5 p-2 bg-[#FDFBF7] border-t-2 border-black" role="group" aria-label="Pilih sudut pandang model 3D">
+                            <button type="button" data-cat-view="threeQuarter" aria-pressed="true" style="background-color: #FFBA08;" class="min-h-[44px] flex items-center justify-center rounded-lg border-2 border-black text-xs font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">3/4</button>
+                            <button type="button" data-cat-view="front" aria-pressed="false" style="background-color: #FFFFFF;" class="min-h-[44px] flex items-center justify-center rounded-lg border-2 border-black text-xs font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Depan</button>
+                            <button type="button" data-cat-view="side" aria-pressed="false" style="background-color: #FFFFFF;" class="min-h-[44px] flex items-center justify-center rounded-lg border-2 border-black text-xs font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Samping</button>
+                            <button type="button" data-cat-view="back" aria-pressed="false" style="background-color: #FFFFFF;" class="min-h-[44px] flex items-center justify-center rounded-lg border-2 border-black text-xs font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Belakang</button>
                         </div>
                     </div>
 
                     <!-- Live Queue Today Teaser (Botanical Palette) -->
-                    <div class="border-2 border-black rounded-xl p-3.5 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] flex items-center justify-between">
-                        <div>
+                    <div class="border-2 border-black rounded-xl p-3 bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0">
                             <span class="text-[11px] font-black uppercase tracking-wider text-[#2D6A4F] block">Status Antrean Hari Ini:</span>
-                            <span class="font-display font-black text-sm text-black">
+                            <span class="font-display font-black text-sm text-black block truncate">
                                 {{ $servingAppointment ? 'Sedang Dilayani: #' . $servingAppointment->ticket_number . ' (' . $servingAppointment->pet_name . ')' : 'Semua Antrean Lancar' }}
                             </span>
                         </div>
                         @auth
                             @if(in_array(auth()->user()->role, ['owner', 'staff']))
-                                <a href="{{ route('workstation') }}" class="px-3 py-1.5 rounded-lg border-2 border-black bg-white text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px]">
+                                <a href="{{ route('workstation') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-white text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                     Buka Kasir
                                 </a>
                             @else
-                                <a href="{{ route('booking') }}" class="px-3 py-1.5 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px]">
+                                <a href="{{ route('booking') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                     Ambil Slot
                                 </a>
                             @endif
                         @else
-                            <a href="{{ route('booking') }}" class="px-3 py-1.5 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px]">
+                            <a href="{{ route('booking') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                 Ambil Slot
                             </a>
                         @endauth
@@ -171,7 +173,7 @@
                                 Rp {{ number_format($service->price, 0, ',', '.') }}
                             </span>
                         </div>
-                        <a href="{{ route('booking', ['service' => $service->id]) }}" class="w-full py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] text-center block transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none">
+                        <a href="{{ route('booking', ['service' => $service->id]) }}" class="w-full min-h-[44px] py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-center transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none">
                             Pilih Layanan Ini
                         </a>
                     </div>

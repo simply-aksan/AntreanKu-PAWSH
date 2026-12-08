@@ -20,7 +20,7 @@
 - **E-Tiket Digital & Perlindungan Anti-IDOR (`AppointmentPolicy`)**: Kode pelacakan unik (`TRK-...`), penyamaran nomor HP untuk tamu publik, estimasi sisa antrean per groomer, dan pembatalan tiket terotorisasi.
 - **Konsultan AI Anabul (Google Gemini + Heuristic Fallback)**: Analisis keluhan bulu/kulit anabul dengan proteksi prompt injection dan tombol 1-klik booking yang langsung mengisi layanan & groomer rekomendasi.
 - **Kustomisasi Profil & Cropper Avatar**: Manajemen identitas, normalisasi nomor HP (`+62`/`62` &rarr; `08...`), keamanan sandi, dan editor foto profil terintegrasi yang langsung menyinkronkan navbar.
-- **Keamanan & Aksesibilitas Produksi**: Security headers (CSP, HSTS, COOP, `X-Frame-Options`), Subresource Integrity (SRI) pada `model-viewer`, enkripsi sesi cookie, rate limiter berbasis cache persisten, serta standar kontras & landmark WCAG 2.1 AA.
+- **Keamanan & Aksesibilitas Produksi**: Security headers (CSP ketat tanpa CDN script eksternal, HSTS, COOP, `X-Frame-Options`), enkripsi sesi cookie, rate limiter berbasis cache persisten, serta standar kontras & landmark WCAG 2.1 AA.
 - **Kebijakan Nol Emotikon**: 100% ikon vektor SVG (Lucide) yang bersih dan profesional.
 
 ---
@@ -34,7 +34,7 @@
 | **Reaktivitas UI** | Livewire 4 + Alpine.js |
 | **CSS & Styling** | Tailwind CSS v4 &bull; Soft Neo-Brutalism Theme |
 | **Ikonografi** | Lucide Icons (Blade Components) |
-| **3D Rendering** | Google `<model-viewer>` v4.0.0 (with SRI) |
+| **3D Rendering** | Three.js Procedural 3D Orange Tabby Mascot (OrbitControls + Animasi) |
 | **Basis Data** | SQLite (Lokal) & PostgreSQL / Supabase (Produksi) |
 | **Deployment** | Vercel Serverless (`vercel-php@0.9.0`) + Supabase Pooler |
 | **Pengujian** | PHPUnit 12 (Modular Feature & Unit Test Suites) |

@@ -97,7 +97,7 @@ class BookingAndQueueTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_landing_page_renders_seo_sri_and_floating_toast(): void
+    public function test_landing_page_renders_seo_threejs_mascot_and_floating_toast(): void
     {
         $response = $this->get(route('home'));
 
@@ -107,7 +107,9 @@ class BookingAndQueueTest extends TestCase
         $response->assertSee('Kak Sari');
         $response->assertSee('<meta name="description"', false);
         $response->assertSee('property="og:title"', false);
-        $response->assertSee('integrity="sha384-dTfziYIWhArUYCl9L5LccPae3g+d++QNISHOhKZGPfOr5/d6fUVmAfHRww9GMQZQ"', false);
+        $response->assertSee('id="pawsh-cat-3d"', false);
+        $response->assertSee('Oyen Mascot 3D');
+        $response->assertDontSee('ajax.googleapis.com', false);
         $response->assertSee('fixed top-24 right-4', false);
         $response->assertSee('@toast.window="addToast($event.detail)"', false);
     }

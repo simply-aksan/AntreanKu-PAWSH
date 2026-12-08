@@ -59,26 +59,31 @@
                         </span>
                     </div>
 
-                    <!-- 3D Model Canvas -->
-                    <div class="relative bg-[#FDFBF7] border-2 border-black rounded-xl overflow-hidden">
-                        <model-viewer 
-                            src="/assets/models/corgi.glb" 
-                            alt="3D Corgi Pet Model" 
-                            auto-rotate 
-                            camera-controls 
-                            rotation-per-second="30deg"
-                            interaction-prompt="auto"
-                            shadow-intensity="1.2"
-                            class="w-full h-72 sm:h-80"
+                    <!-- 3D Model Canvas (Procedural Three.js Orange Tabby Cat) -->
+                    <div class="relative bg-gradient-to-b from-[#FDFBF7] via-[#FAF5EA] to-[#F3EBD8] border-2 border-black rounded-xl overflow-hidden">
+                        <div
+                            id="pawsh-cat-3d"
+                            class="w-full h-72 sm:h-80 relative select-none touch-none"
+                            role="img"
+                            aria-label="Model 3D Kucing Oren PAWSH! Interaktif"
                         >
-                        </model-viewer>
+                            <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-stone-600">
+                                Memuat Maskot 3D PAWSH!...
+                            </div>
+                        </div>
+                        <div class="absolute top-2.5 right-2.5 flex items-center gap-1 z-10" role="group" aria-label="Pilih sudut pandang model 3D">
+                            <button type="button" data-cat-view="threeQuarter" aria-pressed="true" style="background-color: #FFBA08;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">3/4</button>
+                            <button type="button" data-cat-view="front" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Depan</button>
+                            <button type="button" data-cat-view="side" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Samping</button>
+                            <button type="button" data-cat-view="back" aria-pressed="false" style="background-color: #FFFFFF;" class="px-2 py-0.5 rounded border border-black text-[11px] font-black text-black shadow-[1px_1px_0px_0px_#000] cursor-pointer transition-colors">Belakang</button>
+                        </div>
                         <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
                             <span class="px-2.5 py-1 rounded-md border border-black bg-white text-[11px] font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1">
-                                <x-lucide-dog class="w-3 h-3 text-[#2D6A4F]" />
-                                <span>Corgi Mascot 3D</span>
+                                <x-lucide-cat class="w-3.5 h-3.5 text-[#2D6A4F]" />
+                                <span>Oyen Mascot 3D</span>
                             </span>
                             <span class="px-2 py-0.5 rounded border border-black bg-[#FFBA08] text-[11px] font-bold text-black shadow-[1px_1px_0px_0px_#000]">
-                                Sentuh & Putar Model
+                                Putar, Zoom &amp; Klik
                             </span>
                         </div>
                     </div>

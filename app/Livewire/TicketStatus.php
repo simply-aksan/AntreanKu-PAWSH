@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Appointment;
+use App\Services\PublicCatalogCache;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -114,6 +115,7 @@ class TicketStatus extends Component
             $app->update([
                 'status' => 'cancelled',
             ]);
+            app(PublicCatalogCache::class)->forgetServingToday();
             unset($this->appointment, $this->queuesAheadCount, $this->canCancel);
             $this->showCancelModal = false;
 

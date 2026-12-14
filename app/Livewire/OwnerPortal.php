@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Models\StaffProfile;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\PublicCatalogCache;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -144,6 +145,8 @@ class OwnerPortal extends Component
             'is_active' => true,
         ]);
 
+        app(PublicCatalogCache::class)->forgetCatalog();
+
         $this->reset([
             'new_name',
             'new_description',
@@ -198,6 +201,8 @@ class OwnerPortal extends Component
             'badge_color' => $this->edit_badge_color,
         ]);
 
+        app(PublicCatalogCache::class)->forgetCatalog();
+
         $this->showEditServiceModal = false;
         $this->edit_service_id = null;
 
@@ -227,6 +232,7 @@ class OwnerPortal extends Component
         $name = $service->name;
         $service->update(['is_active' => false]);
         $service->delete();
+        app(PublicCatalogCache::class)->forgetCatalog();
 
         $message = 'Layanan '.$name.' telah diarsipkan. Riwayat transaksi terdahulu tetap tersimpan aman.';
         session()->flash('success', $message);
@@ -239,6 +245,7 @@ class OwnerPortal extends Component
 
         $service = Service::findOrFail($id);
         $service->update(['is_active' => ! $service->is_active]);
+        app(PublicCatalogCache::class)->forgetCatalog();
         $message = 'Status layanan '.$service->name.' diperbarui.';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);
@@ -295,6 +302,8 @@ class OwnerPortal extends Component
                 'is_active' => true,
             ]);
         });
+
+        app(PublicCatalogCache::class)->forgetCatalog();
 
         $this->reset([
             'new_staff_name',
@@ -366,6 +375,8 @@ class OwnerPortal extends Component
             }
         });
 
+        app(PublicCatalogCache::class)->forgetCatalog();
+
         $this->showEditStaffModal = false;
         $this->edit_staff_id = null;
 
@@ -404,6 +415,8 @@ class OwnerPortal extends Component
             }
         });
 
+        app(PublicCatalogCache::class)->forgetCatalog();
+
         $message = 'Staf groomer '.$name.' telah diarsipkan dari sistem. Riwayat transaksi terdahulu tetap tersimpan aman.';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);
@@ -415,6 +428,7 @@ class OwnerPortal extends Component
 
         $staff = StaffProfile::findOrFail($id);
         $staff->update(['is_active' => ! $staff->is_active]);
+        app(PublicCatalogCache::class)->forgetCatalog();
         $message = 'Status groomer '.$staff->nickname.' diperbarui.';
         session()->flash('success', $message);
         $this->dispatch('toast', type: 'success', message: $message);

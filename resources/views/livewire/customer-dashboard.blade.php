@@ -30,11 +30,11 @@
         </div>
 
         <div class="flex items-center gap-2.5 relative z-10 w-full sm:w-auto">
-            <a href="{{ route('profile') }}" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center justify-center gap-2">
+            <a href="{{ route('profile') }}" wire:navigate.hover class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center justify-center gap-2">
                 <x-lucide-settings class="w-3.5 h-3.5" />
                 <span>Profil</span>
             </a>
-            <a href="{{ route('booking') }}" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] hover:bg-[#2D6A4F] hover:text-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center justify-center gap-2">
+            <a href="{{ route('booking') }}" wire:navigate.hover class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] hover:bg-[#2D6A4F] hover:text-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center justify-center gap-2">
                 <x-lucide-calendar-plus class="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Pesan Tiket</span>
             </a>
@@ -139,7 +139,7 @@
                                     <span class="font-display font-black text-xs text-black">
                                         Rp {{ number_format($item->resolved_service_price, 0, ',', '.') }}
                                     </span>
-                                    <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" class="px-3.5 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#2D6A4F] hover:text-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] transition-all">
+                                    <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" wire:navigate.hover class="px-3.5 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#2D6A4F] hover:text-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] transition-all">
                                         Buka E-Tiket
                                     </a>
                                 </div>
@@ -172,7 +172,7 @@
                 <p class="text-xs font-semibold text-stone-600 max-w-sm mx-auto">
                     Anda belum memiliki reservasi antrean yang sedang berjalan hari ini.
                 </p>
-                <a href="{{ route('booking') }}" class="inline-block px-5 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] mt-2">
+                <a href="{{ route('booking') }}" wire:navigate.hover class="inline-block px-5 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] mt-2">
                     Reservasi Jadwal Sekarang
                 </a>
             </div>
@@ -220,7 +220,7 @@
                         </div>
 
                         <div class="pt-2 border-t-2 border-black flex items-center justify-between gap-2">
-                            <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" class="px-4 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                            <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" wire:navigate.hover class="px-4 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] transition-all">
                                 Buka E-Tiket
                             </a>
 
@@ -275,7 +275,7 @@
                                 <span class="font-display font-black text-sm text-black">
                                     Rp {{ number_format($past->resolved_service_price, 0, ',', '.') }}
                                 </span>
-                                <a href="{{ route('ticket-status', ['tracking_code' => $past->tracking_code]) }}" class="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                                <a href="{{ route('ticket-status', ['tracking_code' => $past->tracking_code]) }}" wire:navigate.hover class="px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] transition-all">
                                     Detail
                                 </a>
                             </div>

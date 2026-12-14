@@ -5,8 +5,8 @@ namespace App\Livewire;
 use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
-use App\Models\StaffProfile;
 use App\Services\AppointmentSlotService;
+use App\Services\PublicCatalogCache;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -78,7 +78,7 @@ class BookingForm extends Component
         ];
     }
 
-    public function mount(AppointmentSlotService $slotService)
+    public function mount(AppointmentSlotService $slotService, PublicCatalogCache $catalogCache)
     {
         if (! Auth::check()) {
             $queryParams = array_filter([
@@ -101,9 +101,12 @@ class BookingForm extends Component
             $this->customer_phone = (string) Auth::user()->phone;
         }
 
+        $activeServices = $catalogCache->activeServices();
+        $activeStaff = $catalogCache->activeStaff();
+
         // Auto select service from query string if available
         if (request()->filled('service')) {
-            $service = Service::where('id', (int) request()->query('service'))->where('is_active', true)->first();
+            $service = $activeServices->firstWhere('id', (int) request()->query('service'));
             if ($service) {
                 $this->service_id = $service->id;
             }
@@ -111,7 +114,7 @@ class BookingForm extends Component
 
         // Auto select staff from query string (e.g. from AI Consultant recommendation)
         if (request()->filled('staff')) {
-            $staff = StaffProfile::where('id', (int) request()->query('staff'))->where('is_active', true)->first();
+            $staff = $activeStaff->firstWhere('id', (int) request()->query('staff'));
             if ($staff) {
                 $this->staff_id = $staff->id;
             }
@@ -119,7 +122,7 @@ class BookingForm extends Component
 
         // Default to first active staff if not selected
         if (! $this->staff_id) {
-            $firstStaff = StaffProfile::where('is_active', true)->orderBy('id')->first();
+            $firstStaff = $activeStaff->first();
             if ($firstStaff) {
                 $this->staff_id = $firstStaff->id;
             }
@@ -185,7 +188,7 @@ class BookingForm extends Component
                 return;
             }
 
-            $duration = (int) (Service::whereKey($this->service_id)->value('duration_minutes') ?? 30);
+            $duration = (int) (app(PublicCatalogCache::class)->activeServices()->firstWhere('id', $this->service_id)?->duration_minutes ?? 30);
             if (empty($slotService->getCoveredSlots($this->time_slot, $duration))) {
                 $this->addError('time_slot', 'Durasi layanan melebihi jam operasional studio (21:00 WIB). Pilih slot lebih awal.');
 
@@ -243,7 +246,7 @@ class BookingForm extends Component
             return [];
         }
 
-        $duration = (int) (Service::whereKey($this->service_id)->value('duration_minutes') ?? 30);
+        $duration = (int) (app(PublicCatalogCache::class)->activeServices()->firstWhere('id', $this->service_id)?->duration_minutes ?? 30);
 
         return app(AppointmentSlotService::class)->getSlotAvailability(
             staffId: (int) $this->staff_id,
@@ -326,10 +329,10 @@ class BookingForm extends Component
         return $this->redirect(route('ticket-status', ['tracking_code' => $appointment->tracking_code]), navigate: true);
     }
 
-    public function render()
+    public function render(PublicCatalogCache $catalogCache)
     {
-        $services = Service::where('is_active', true)->orderBy('id')->get();
-        $staffList = StaffProfile::where('is_active', true)->orderBy('id')->get();
+        $services = $catalogCache->activeServices();
+        $staffList = $catalogCache->activeStaff();
 
         return view('livewire.booking-form', [
             'services' => $services,

@@ -86,18 +86,18 @@ class Login extends Component
 
         $intended = session()->pull('url.intended');
         if ($this->isSafeRedirectUrl($intended)) {
-            return $this->redirect($intended, navigate: true);
+            return $this->redirect($intended);
         }
 
         if ($user->role === 'owner') {
-            return $this->redirect(route('owner'), navigate: true);
+            return $this->redirect(route('owner'));
         }
 
         if ($user->role === 'staff') {
-            return $this->redirect(route('workstation'), navigate: true);
+            return $this->redirect(route('workstation'));
         }
 
-        return $this->redirect(route('customer-dashboard'), navigate: true);
+        return $this->redirect(route('customer-dashboard'));
     }
 
     public function fillCredentials(string $login, string $password = '123aja'): void

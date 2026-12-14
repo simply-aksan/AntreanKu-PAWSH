@@ -55,7 +55,7 @@
                     <p class="text-xs font-semibold text-stone-700 max-w-sm mx-auto">
                         Tidak ada antrean yang cocok dengan pencarian "{{ $query }}". Pastikan nomor WhatsApp yang Anda masukkan sudah benar.
                     </p>
-                    <a href="{{ route('booking') }}" class="inline-block px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] mt-2">
+                    <a href="{{ route('booking') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="inline-block px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase shadow-[2px_2px_0px_0px_#000] mt-2">
                         Buat Reservasi Baru
                     </a>
                 </div>
@@ -78,7 +78,7 @@
                                 </span>
                             </div>
 
-                            <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] shrink-0 transition-all">
+                            <a href="{{ route('ticket-status', ['tracking_code' => $item->tracking_code]) }}" wire:navigate.hover class="min-h-[44px] inline-flex items-center px-4 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] shrink-0 transition-all">
                                 Buka E-Tiket
                             </a>
                         </div>

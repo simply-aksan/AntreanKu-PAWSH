@@ -5,10 +5,10 @@ namespace App\Livewire;
 use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
-use App\Models\StaffProfile;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\AppointmentSlotService;
+use App\Services\PublicCatalogCache;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +58,7 @@ class CashierWorkstation extends Component
         }
     }
 
-    public function mount(AppointmentSlotService $slotService)
+    public function mount(AppointmentSlotService $slotService, PublicCatalogCache $catalogCache)
     {
         if (! Auth::check()) {
             return $this->redirect(route('login'), navigate: true);
@@ -68,12 +68,12 @@ class CashierWorkstation extends Component
 
         $this->selectedDate = Carbon::today()->format('Y-m-d');
 
-        $firstStaff = StaffProfile::where('is_active', true)->orderBy('id')->first();
+        $firstStaff = $catalogCache->activeStaff()->first();
         if ($firstStaff) {
             $this->walkIn_staff_id = $firstStaff->id;
         }
 
-        $firstService = Service::where('is_active', true)->orderBy('id')->first();
+        $firstService = $catalogCache->activeServices()->first();
         if ($firstService) {
             $this->walkIn_service_id = $firstService->id;
         }
@@ -96,7 +96,7 @@ class CashierWorkstation extends Component
             return [];
         }
 
-        $duration = (int) (Service::whereKey($this->walkIn_service_id)->value('duration_minutes') ?? 30);
+        $duration = (int) (app(PublicCatalogCache::class)->activeServices()->firstWhere('id', $this->walkIn_service_id)?->duration_minutes ?? 30);
 
         return app(AppointmentSlotService::class)->getSlotAvailability(
             staffId: (int) $this->walkIn_staff_id,
@@ -116,6 +116,7 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app && $app->status === 'pending') {
             $app->update(['status' => 'serving']);
+            app(PublicCatalogCache::class)->forgetServingToday();
             $message = 'Nomor tiket #'.$app->ticket_number.' kini berstatus [SEDANG DILAYANI].';
             session()->flash('success', $message);
             $this->dispatch('toast', type: 'success', message: $message);
@@ -132,6 +133,7 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app && $app->status === 'pending') {
             $app->update(['status' => 'no_show']);
+            app(PublicCatalogCache::class)->forgetServingToday();
             $message = 'Nomor tiket #'.$app->ticket_number.' ditandai [TIDAK HADIR / NO-SHOW].';
             session()->flash('error', $message);
             $this->dispatch('toast', type: 'error', message: $message);
@@ -148,6 +150,7 @@ class CashierWorkstation extends Component
         $app = Appointment::find($id);
         if ($app && ! in_array($app->status, ['completed', 'cancelled'], true)) {
             $app->update(['status' => 'cancelled']);
+            app(PublicCatalogCache::class)->forgetServingToday();
             $message = 'Nomor tiket #'.$app->ticket_number.' telah dibatalkan.';
             session()->flash('error', $message);
             $this->dispatch('toast', type: 'error', message: $message);
@@ -201,6 +204,8 @@ class CashierWorkstation extends Component
 
             $app->update(['status' => 'completed']);
         });
+
+        app(PublicCatalogCache::class)->forgetServingToday();
 
         $this->showPaymentModal = false;
         $this->payingAppointmentId = null;
@@ -314,7 +319,7 @@ class CashierWorkstation extends Component
         $this->dispatch('toast', type: 'success', message: $message);
     }
 
-    public function render()
+    public function render(PublicCatalogCache $catalogCache)
     {
         $this->authorizeStaff();
 
@@ -349,8 +354,8 @@ class CashierWorkstation extends Component
             'pendingCount' => $pendingCount,
             'completedCount' => $completedCount,
             'totalRevenueToday' => $totalRevenueToday,
-            'staffList' => StaffProfile::where('is_active', true)->orderBy('id')->get(),
-            'servicesList' => Service::where('is_active', true)->orderBy('id')->get(),
+            'staffList' => $catalogCache->activeStaff(),
+            'servicesList' => $catalogCache->activeServices(),
             'payingAppointment' => $payingAppointment,
         ])->layout('layouts.app', ['title' => 'Meja Kasir & Operasional Antrean - PAWSH!']);
     }

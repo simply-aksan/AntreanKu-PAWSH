@@ -18,17 +18,17 @@
         <!-- Quick Back Button Based on Role -->
         <div class="shrink-0">
             @if ($user->role === 'owner')
-                <a href="{{ route('owner') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
+                <a href="{{ route('owner') }}" wire:navigate.hover class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
                     <x-lucide-arrow-left class="w-4 h-4" />
                     <span>Kembali ke Panel Owner</span>
                 </a>
             @elseif ($user->role === 'staff')
-                <a href="{{ route('workstation') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
+                <a href="{{ route('workstation') }}" wire:navigate.hover class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
                     <x-lucide-arrow-left class="w-4 h-4" />
                     <span>Kembali ke Meja Kasir</span>
                 </a>
             @else
-                <a href="{{ route('customer-dashboard') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
+                <a href="{{ route('customer-dashboard') }}" wire:navigate.hover class="px-4 py-2.5 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 transition-all">
                     <x-lucide-arrow-left class="w-4 h-4" />
                     <span>Kembali ke Antrean Saya</span>
                 </a>

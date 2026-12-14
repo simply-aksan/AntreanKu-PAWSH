@@ -44,8 +44,9 @@ class GeminiConsultantService
      */
     public function consult(string $petQuery): array
     {
-        $services = Service::where('is_active', true)->get();
-        $staffList = StaffProfile::where('is_active', true)->get();
+        $catalogCache = app(PublicCatalogCache::class);
+        $services = $catalogCache->activeServices();
+        $staffList = $catalogCache->activeStaff();
 
         if ($services->isEmpty()) {
             return $this->getEmptyFallback();

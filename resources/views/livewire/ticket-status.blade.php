@@ -134,7 +134,7 @@
             <!-- Actions Footer -->
             <div class="pt-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('home') }}" class="px-4 py-2 rounded-xl border-2 border-black bg-white text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#FAF0CA]/40 flex items-center gap-2 active:translate-x-[1px] active:translate-y-[1px] transition-all">
+                    <a href="{{ route('home') }}" wire:navigate.hover class="px-4 py-2 rounded-xl border-2 border-black bg-white text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:bg-[#FAF0CA]/40 flex items-center gap-2 active:translate-x-[1px] active:translate-y-[1px] transition-all">
                         <x-lucide-arrow-left class="w-4 h-4" />
                         <span>Beranda</span>
                     </a>

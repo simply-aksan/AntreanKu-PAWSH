@@ -104,7 +104,7 @@
         <!-- Login Link -->
         <div class="text-center pt-2 border-t-2 border-stone-200 text-xs font-semibold text-stone-700 relative z-10">
             <span>Sudah memiliki akun?</span>
-            <a href="{{ route('login') }}" class="font-bold text-black underline ml-1 hover:text-[#2D6A4F]">
+            <a href="{{ route('login') }}" wire:navigate.hover class="font-bold text-black underline ml-1 hover:text-[#2D6A4F]">
                 Masuk ke Akun
             </a>
         </div>

@@ -14,6 +14,7 @@
         @auth
             <a
                 href="{{ route('profile') }}"
+                wire:navigate.hover
                 @click="mobileMenuOpen = false"
                 class="p-3 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#000] flex items-center justify-between transition-all group min-h-[44px]"
             >
@@ -52,58 +53,58 @@
             <span class="text-xs font-display font-black uppercase tracking-wider text-stone-600 px-1">Menu Navigasi</span>
 
             @if ($userRole === 'owner')
-                <a href="{{ route('owner') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#FAF0CA] text-stone-800' }}">
+                <a href="{{ route('owner') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#FAF0CA] text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-shield-check class="w-4 h-4 stroke-[2.5]" /><span>Panel Owner</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('workstation') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#BEE1E6]/40 text-stone-800' }}">
+                <a href="{{ route('workstation') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#BEE1E6]/40 text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" /><span>Meja Kasir</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('profile') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
+                <a href="{{ route('profile') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-user-cog class="w-4 h-4 stroke-[2.5]" /><span>Profil &amp; Pengaturan Akun</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
             @elseif ($userRole === 'staff')
-                <a href="{{ route('workstation') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
+                <a href="{{ route('workstation') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
                     <div class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-[#2D6A4F] animate-pulse"></span><x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" /><span>Meja Kasir &amp; Operasional Antrean</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('profile') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
+                <a href="{{ route('profile') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-user-cog class="w-4 h-4 stroke-[2.5]" /><span>Profil &amp; Pengaturan Akun</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
             @elseif ($userRole === 'customer')
-                <a href="{{ route('home') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white text-stone-800' }}">
+                <a href="{{ route('home') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-home class="w-4 h-4 stroke-[2.5]" /><span>Beranda</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('customer-dashboard') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#A7D7C5]/40 text-stone-800' }}">
+                <a href="{{ route('customer-dashboard') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#A7D7C5]/40 text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-ticket class="w-4 h-4 text-[#2D6A4F] stroke-[2.5]" /><span>Antrean &amp; Tiket Saya</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('booking') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
+                <a href="{{ route('booking') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
                     <div class="flex items-center gap-2.5"><x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" /><span>Pesan Antrean</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('profile') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
+                <a href="{{ route('profile') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center justify-between transition-all {{ request()->routeIs('profile') ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-stone-50 text-stone-800' }}">
                     <div class="flex items-center gap-2.5"><x-lucide-user-cog class="w-4 h-4 stroke-[2.5]" /><span>Profil &amp; Pengaturan Akun</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
             @else
-                <a href="{{ route('home') }}#beranda" @click="mobileMenuOpen = false; activeTab = 'beranda'" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA]/50 text-stone-800 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-between transition-all">
+                <a href="{{ route('home') }}#beranda" @if (! request()->routeIs('home')) wire:navigate.hover @endif @click="mobileMenuOpen = false; activeTab = 'beranda'" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA]/50 text-stone-800 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-between transition-all">
                     <div class="flex items-center gap-2.5"><x-lucide-home class="w-4 h-4 stroke-[2.5]" /><span>Beranda</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('home') }}#katalog" @click="mobileMenuOpen = false; activeTab = 'katalog'" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA]/50 text-stone-800 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-between transition-all">
+                <a href="{{ route('home') }}#katalog" @if (! request()->routeIs('home')) wire:navigate.hover @endif @click="mobileMenuOpen = false; activeTab = 'katalog'" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA]/50 text-stone-800 font-display font-bold text-xs uppercase tracking-wider flex items-center justify-between transition-all">
                     <div class="flex items-center gap-2.5"><x-lucide-sparkles class="w-4 h-4 stroke-[2.5]" /><span>Katalog Layanan</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('check-ticket') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black {{ $isCheckTicket ? 'bg-[#A7D7C5] font-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#A7D7C5]/40 font-bold' }} text-stone-800 font-display text-xs uppercase tracking-wider flex items-center justify-between transition-all">
+                <a href="{{ route('check-ticket') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black {{ $isCheckTicket ? 'bg-[#A7D7C5] font-black shadow-[2px_2px_0px_0px_#000]' : 'bg-white hover:bg-[#A7D7C5]/40 font-bold' }} text-stone-800 font-display text-xs uppercase tracking-wider flex items-center justify-between transition-all">
                     <div class="flex items-center gap-2.5"><x-lucide-search class="w-4 h-4 stroke-[2.5]" /><span>Cek Status Tiket</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
-                <a href="{{ route('booking') }}" @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
+                <a href="{{ route('booking') }}" wire:navigate @click="mobileMenuOpen = false" class="min-h-[44px] px-4 py-3 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-between">
                     <div class="flex items-center gap-2.5"><x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" /><span>Ambil Antrean Grooming</span></div>
                     <x-lucide-chevron-right class="w-4 h-4" />
                 </a>
@@ -113,10 +114,10 @@
         <div class="pt-2 border-t border-black/15 flex flex-col gap-2">
             @guest
                 <div class="grid grid-cols-2 gap-2">
-                    <a href="{{ route('login') }}" @click="mobileMenuOpen = false" class="min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-xl border-2 border-black bg-white text-black font-display font-black text-xs uppercase tracking-wider text-center shadow-[2px_2px_0px_0px_#000]">
+                    <a href="{{ route('login') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-xl border-2 border-black bg-white text-black font-display font-black text-xs uppercase tracking-wider text-center shadow-[2px_2px_0px_0px_#000]">
                         Masuk
                     </a>
-                    <a href="{{ route('register') }}" @click="mobileMenuOpen = false" class="min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-xl border-2 border-black bg-[#A7D7C5] text-black font-display font-black text-xs uppercase tracking-wider text-center shadow-[2px_2px_0px_0px_#000]">
+                    <a href="{{ route('register') }}" wire:navigate.hover @click="mobileMenuOpen = false" class="min-h-[44px] flex items-center justify-center px-4 py-2.5 rounded-xl border-2 border-black bg-[#A7D7C5] text-black font-display font-black text-xs uppercase tracking-wider text-center shadow-[2px_2px_0px_0px_#000]">
                         Daftar
                     </a>
                 </div>

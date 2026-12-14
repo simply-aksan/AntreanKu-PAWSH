@@ -115,7 +115,7 @@
         <!-- Register Link -->
         <div class="text-center pt-2 border-t-2 border-stone-200 text-xs font-semibold text-stone-700 relative z-10">
             <span>Belum memiliki akun pelanggan?</span>
-            <a href="{{ route('register') }}" class="font-bold text-black underline ml-1 hover:text-[#2D6A4F]">
+            <a href="{{ route('register') }}" wire:navigate.hover class="font-bold text-black underline ml-1 hover:text-[#2D6A4F]">
                 Daftar Pelanggan Baru
             </a>
         </div>

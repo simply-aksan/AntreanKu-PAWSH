@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildTabbyCatModel } from './three/build-tabby-cat.js';
 
 let activeCleanup = null;
+let pendingMountFrame = null;
 
 /**
  * Mount the interactive Three.js PAWSH! Orange Tabby Cat mascot inside the container.
@@ -305,21 +306,38 @@ function mountPawshCatViewer(container) {
     };
 }
 
-function initCatViewerIfPresent() {
-    const container = document.getElementById('pawsh-cat-3d');
-    if (activeCleanup && (!container || container.dataset.threeMounted !== 'true')) {
+export function cleanupCatViewer() {
+    if (pendingMountFrame !== null) {
+        cancelAnimationFrame(pendingMountFrame);
+        pendingMountFrame = null;
+    }
+
+    if (activeCleanup) {
         activeCleanup();
         activeCleanup = null;
     }
-    if (container) {
-        mountPawshCatViewer(container);
+}
+
+export function initCatViewerIfPresent() {
+    const container = document.getElementById('pawsh-cat-3d');
+    if (activeCleanup && (!container || container.dataset.threeMounted !== 'true')) {
+        cleanupCatViewer();
     }
-}
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCatViewerIfPresent);
-} else {
-    initCatViewerIfPresent();
-}
+    if (!container || container.dataset.threeMounted === 'true') {
+        return;
+    }
 
-document.addEventListener('livewire:navigated', initCatViewerIfPresent);
+    if (pendingMountFrame !== null) {
+        cancelAnimationFrame(pendingMountFrame);
+    }
+
+    // Defer WebGL initialization by 1 animation frame so SPA DOM paint completes in <16ms
+    pendingMountFrame = requestAnimationFrame(() => {
+        pendingMountFrame = null;
+        const freshContainer = document.getElementById('pawsh-cat-3d');
+        if (freshContainer && freshContainer.dataset.threeMounted !== 'true') {
+            mountPawshCatViewer(freshContainer);
+        }
+    });
+}

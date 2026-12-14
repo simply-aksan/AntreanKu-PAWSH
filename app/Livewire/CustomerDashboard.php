@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Appointment;
+use App\Services\PublicCatalogCache;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -54,6 +55,7 @@ class CustomerDashboard extends Component
 
         if ($app->status === 'pending') {
             $app->update(['status' => 'cancelled']);
+            app(PublicCatalogCache::class)->forgetServingToday();
             $message = 'Reservasi tiket #'.$app->ticket_number.' telah dibatalkan.';
             session()->flash('success', $message);
             $this->dispatch('toast', type: 'success', message: $message);

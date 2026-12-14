@@ -9,17 +9,19 @@ define('LARAVEL_START', microtime(true));
 
 // Ensure writable temporary storage directories exist on Vercel's read-only filesystem
 $tmpStorage = '/tmp/storage';
-$directories = [
-    $tmpStorage.'/framework/views',
-    $tmpStorage.'/framework/cache/data',
-    $tmpStorage.'/framework/sessions',
-    $tmpStorage.'/logs',
-    '/tmp/bootstrap/cache',
-];
+if (! is_dir('/tmp/bootstrap/cache')) {
+    $directories = [
+        $tmpStorage.'/framework/views',
+        $tmpStorage.'/framework/cache/data',
+        $tmpStorage.'/framework/sessions',
+        $tmpStorage.'/logs',
+        '/tmp/bootstrap/cache',
+    ];
 
-foreach ($directories as $directory) {
-    if (! is_dir($directory)) {
-        @mkdir($directory, 0755, true);
+    foreach ($directories as $directory) {
+        if (! is_dir($directory)) {
+            @mkdir($directory, 0755, true);
+        }
     }
 }
 

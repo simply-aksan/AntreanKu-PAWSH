@@ -22,7 +22,7 @@
 
                 <!-- Action Buttons -->
                 <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="{{ route('booking') }}" class="min-h-[48px] px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#121212] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#121212] inline-flex items-center gap-2.5">
+                    <a href="{{ route('booking') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="min-h-[48px] px-6 sm:px-7 py-3.5 sm:py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#121212] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#121212] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_0px_#121212] inline-flex items-center gap-2.5">
                         <x-lucide-calendar-plus class="w-5 h-5 stroke-[2.5]" />
                         <span>Pesan Slot Sekarang</span>
                     </a>
@@ -100,16 +100,16 @@
                         </div>
                         @auth
                             @if(in_array(auth()->user()->role, ['owner', 'staff']))
-                                <a href="{{ route('workstation') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-white text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
+                                <a href="{{ route('workstation') }}" wire:navigate.hover class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-white text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                     Buka Kasir
                                 </a>
                             @else
-                                <a href="{{ route('booking') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
+                                <a href="{{ route('booking') }}" wire:navigate.hover class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                     Ambil Slot
                                 </a>
                             @endif
                         @else
-                            <a href="{{ route('booking') }}" class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
+                            <a href="{{ route('booking') }}" wire:navigate class="min-h-[44px] px-3 py-2 rounded-lg border-2 border-black bg-[#FFBA08] text-xs font-black uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] hover:translate-x-[-1px] hover:translate-y-[-1px] inline-flex items-center shrink-0">
                                 Ambil Slot
                             </a>
                         @endauth
@@ -173,7 +173,7 @@
                                 Rp {{ number_format($service->price, 0, ',', '.') }}
                             </span>
                         </div>
-                        <a href="{{ route('booking', ['service' => $service->id]) }}" class="w-full min-h-[44px] py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-center transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none">
+                        <a href="{{ route('booking', ['service' => $service->id]) }}" @auth wire:navigate.hover @else wire:navigate @endauth class="w-full min-h-[44px] py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center justify-center transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none">
                             Pilih Layanan Ini
                         </a>
                     </div>
@@ -274,7 +274,7 @@
             </div>
 
             <div class="text-center pt-4 relative z-10">
-                <a href="{{ route('booking') }}" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000] active:translate-x-[2px] active:translate-y-[2px]">
+                <a href="{{ route('booking') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-3 border-black bg-[#FFBA08] text-black font-display font-black text-sm uppercase tracking-wider shadow-[4px_4px_0px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000] active:translate-x-[2px] active:translate-y-[2px]">
                     <x-lucide-calendar class="w-5 h-5 stroke-[2.5]" />
                     <span>Mulai Ambil Tiket Antrean</span>
                 </a>

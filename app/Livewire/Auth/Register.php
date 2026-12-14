@@ -82,10 +82,10 @@ class Register extends Component
 
         $intended = session()->pull('url.intended');
         if ($this->isSafeRedirectUrl($intended)) {
-            return $this->redirect($intended, navigate: true);
+            return $this->redirect($intended);
         }
 
-        return $this->redirect(route('customer-dashboard'), navigate: true);
+        return $this->redirect(route('customer-dashboard'));
     }
 
     public function render()

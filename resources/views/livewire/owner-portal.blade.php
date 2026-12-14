@@ -17,6 +17,7 @@
         <div class="flex flex-wrap items-center gap-3">
             <a
                 href="{{ route('workstation') }}"
+                wire:navigate.hover
                 class="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#000] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-2 cursor-pointer transition-all"
             >
                 <x-lucide-clipboard-list class="w-4 h-4" />

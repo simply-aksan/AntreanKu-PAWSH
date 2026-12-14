@@ -31,6 +31,8 @@
         mobileMenuOpen: false,
         avatarUrl: @js($initialAvatarUrl),
         activeTab: (window.location.hash === '#katalog' ? 'katalog' : 'beranda'),
+        _onHashChange: null,
+        _onScroll: null,
         init() {
             const evaluateTab = () => {
                 if (window.location.hash === '#katalog') {
@@ -41,17 +43,26 @@
             };
 
             evaluateTab();
-            window.addEventListener('hashchange', () => evaluateTab());
+            this._onHashChange = () => evaluateTab();
+            window.addEventListener('hashchange', this._onHashChange);
 
             const katalogEl = document.getElementById('katalog');
             if (katalogEl) {
-                const handleScroll = () => {
+                this._onScroll = () => {
                     const rect = katalogEl.getBoundingClientRect();
                     this.activeTab = rect.top <= 180 ? 'katalog' : 'beranda';
                 };
 
-                window.addEventListener('scroll', handleScroll, { passive: true });
-                this.$nextTick(() => handleScroll());
+                window.addEventListener('scroll', this._onScroll, { passive: true });
+                this.$nextTick(() => this._onScroll());
+            }
+        },
+        destroy() {
+            if (this._onHashChange) {
+                window.removeEventListener('hashchange', this._onHashChange);
+            }
+            if (this._onScroll) {
+                window.removeEventListener('scroll', this._onScroll);
             }
         }
     }"
@@ -72,7 +83,7 @@
 
             <!-- LEFT CLUSTER: BRAND + DESKTOP NAVIGATION TABS -->
             <div class="flex items-center gap-3 lg:gap-5 min-w-0">
-                <a href="{{ $brandUrl }}" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+                <a href="{{ $brandUrl }}" wire:navigate.hover class="flex items-center gap-2 sm:gap-3 group min-w-0">
                     <div class="w-10 h-10 sm:w-12 sm:h-12 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_0px_#121212] sm:shadow-[3px_3px_0px_0px_#121212] p-1 flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-[-1px] group-hover:translate-y-[-1px]">
                         <img src="{{ asset('assets/PAWSH_logo.svg') }}" alt="PAWSH! Logo" class="w-full h-full object-contain">
                     </div>
@@ -87,29 +98,29 @@
                 <!-- Desktop Navigation Tabs (lg+ so 768px tablet uses clean drawer without overflow) -->
                 <nav class="hidden lg:flex items-center gap-2 shrink-0" aria-label="Navigasi Utama">
                     @if ($userRole === 'owner')
-                        <a href="{{ route('owner') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA] text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('owner') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isOwnerPortal ? 'bg-[#FFBA08] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA] text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-shield-check class="w-4 h-4 stroke-[2.5]" />
                             <span>Panel Owner</span>
                         </a>
-                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#BEE1E6]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('workstation') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isWorkstation ? 'bg-[#BEE1E6] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#BEE1E6]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" />
                             <span>Meja Kasir</span>
                         </a>
                     @elseif ($userRole === 'staff')
-                        <a href="{{ route('workstation') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-2 whitespace-nowrap">
+                        <a href="{{ route('workstation') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#BEE1E6] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-2 whitespace-nowrap">
                             <span class="w-2 h-2 rounded-full bg-[#2D6A4F] animate-pulse" aria-hidden="true"></span>
                             <x-lucide-clipboard-list class="w-4 h-4 stroke-[2.5]" />
                             <span>Meja Kasir &amp; Antrean</span>
                         </a>
                     @elseif ($userRole === 'customer')
-                        <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('home') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ request()->routeIs('home') ? 'bg-[#FAF0CA] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#FAF0CA]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             Beranda
                         </a>
-                        <a href="{{ route('customer-dashboard') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#A7D7C5]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
+                        <a href="{{ route('customer-dashboard') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-all {{ $isCustomerDashboard ? 'bg-[#A7D7C5] text-black shadow-[2px_2px_0px_0px_#000]' : 'bg-stone-50 hover:bg-[#A7D7C5]/50 text-stone-700 hover:text-black shadow-[1px_1px_0px_0px_#000]' }}">
                             <x-lucide-ticket class="w-4 h-4 text-[#2D6A4F] stroke-[2.5]" />
                             <span>Antrean Saya</span>
                         </a>
-                        <a href="{{ route('booking') }}" class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 whitespace-nowrap transition-all {{ request()->routeIs('booking') ? 'bg-[#FFBA08] text-black' : 'bg-stone-50 hover:bg-[#FFBA08] text-stone-800' }}">
+                        <a href="{{ route('booking') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 whitespace-nowrap transition-all {{ request()->routeIs('booking') ? 'bg-[#FFBA08] text-black' : 'bg-stone-50 hover:bg-[#FFBA08] text-stone-800' }}">
                             <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                             <span>Pesan Antrean</span>
                         </a>
@@ -136,14 +147,14 @@
                                 Katalog Layanan
                             </a>
                         @else
-                            <a href="{{ route('home') }}" class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
+                            <a href="{{ route('home') }}" wire:navigate.hover class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
                                 Beranda
                             </a>
-                            <a href="{{ route('home') }}#katalog" class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
+                            <a href="{{ route('home') }}#katalog" wire:navigate.hover class="px-3 py-2 rounded-xl border-2 border-transparent hover:border-black font-display font-bold text-xs uppercase tracking-wider text-stone-700 hover:text-black hover:bg-[#FAF0CA]/50 whitespace-nowrap transition-all">
                                 Katalog Layanan
                             </a>
                         @endif
-                        <a href="{{ route('check-ticket') }}" class="px-3 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ $isCheckTicket ? 'bg-[#A7D7C5] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black' : 'border-transparent text-stone-700 hover:border-black hover:bg-[#A7D7C5]/40 font-bold' }}">
+                        <a href="{{ route('check-ticket') }}" wire:navigate.hover class="px-3 py-2 rounded-xl border-2 font-display text-xs uppercase tracking-wider whitespace-nowrap transition-all {{ $isCheckTicket ? 'bg-[#A7D7C5] text-black border-black shadow-[2px_2px_0px_0px_#000] font-black' : 'border-transparent text-stone-700 hover:border-black hover:bg-[#A7D7C5]/40 font-bold' }}">
                             Cek Tiket
                         </a>
                     @endif
@@ -154,19 +165,19 @@
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div class="hidden lg:flex items-center gap-2.5">
                     @guest
-                        <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
+                        <a href="{{ route('login') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black bg-white hover:bg-stone-50 text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
                             Masuk
                         </a>
-                        <a href="{{ route('register') }}" class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
+                        <a href="{{ route('register') }}" wire:navigate.hover class="px-3.5 py-2 rounded-xl border-2 border-black bg-[#A7D7C5] hover:bg-[#2D6A4F] hover:text-[#FAF0CA] text-black font-display font-bold text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] whitespace-nowrap">
                             Daftar
                         </a>
-                        <a href="{{ route('booking') }}" class="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#121212] transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5 whitespace-nowrap">
+                        <a href="{{ route('booking') }}" wire:navigate class="px-4 py-2.5 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_#121212] transition-all hover:bg-[#2D6A4F] hover:text-[#FFBA08] hover:translate-x-[-1px] hover:translate-y-[-1px] flex items-center gap-1.5 whitespace-nowrap">
                             <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                             <span>Ambil Antrean</span>
                         </a>
                     @else
                         <div class="flex items-center gap-2">
-                            <a href="{{ route('profile') }}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] group {{ request()->routeIs('profile') ? 'bg-[#FAF0CA] ring-2 ring-black' : '' }}" title="Buka Pengaturan Profil Saya">
+                            <a href="{{ route('profile') }}" wire:navigate.hover class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border-2 border-black bg-white hover:bg-[#FAF0CA] shadow-[2px_2px_0px_0px_#121212] transition-all hover:translate-x-[-1px] hover:translate-y-[-1px] group {{ request()->routeIs('profile') ? 'bg-[#FAF0CA] ring-2 ring-black' : '' }}" title="Buka Pengaturan Profil Saya">
                                 <template x-if="avatarUrl">
                                     <img :src="avatarUrl" alt="{{ $cleanUserName }}" class="w-7 h-7 rounded-lg border-2 border-black object-cover shrink-0 shadow-[1px_1px_0px_0px_#000]">
                                 </template>
@@ -203,7 +214,7 @@
 
                 <!-- Mobile & Tablet Quick CTA (Only for Guest & Customer, hidden for Staff/Owner) -->
                 @if (! in_array($userRole, ['owner', 'staff'], true))
-                    <a href="{{ route('booking') }}" class="lg:hidden min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                    <a href="{{ route('booking') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="lg:hidden min-h-[44px] px-2.5 sm:px-3.5 py-2 rounded-xl border-2 border-black bg-[#FFBA08] text-black font-display font-black text-xs uppercase tracking-wider shadow-[2px_2px_0px_0px_#000] flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                         <x-lucide-calendar-plus class="w-4 h-4 stroke-[2.5]" />
                         <span>Antre</span>
                     </a>

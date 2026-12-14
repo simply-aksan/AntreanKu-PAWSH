@@ -26,10 +26,10 @@
             <div class="space-y-2">
                 <p class="font-display font-black text-sm uppercase tracking-wider text-black">Akses Pelanggan</p>
                 <ul class="space-y-1 text-xs font-bold">
-                    <li><a href="{{ route('home') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Beranda &amp; Menu</a></li>
-                    <li><a href="{{ route('booking') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Ambil Antrean Baru</a></li>
-                    <li><a href="{{ route('check-ticket') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Cek Status Tiket Publik</a></li>
-                    <li><a href="{{ route('customer-dashboard') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Dashboard Pelanggan</a></li>
+                    <li><a href="{{ route('home') }}" wire:navigate.hover class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Beranda &amp; Menu</a></li>
+                    <li><a href="{{ route('booking') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Ambil Antrean Baru</a></li>
+                    <li><a href="{{ route('check-ticket') }}" wire:navigate.hover class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Cek Status Tiket Publik</a></li>
+                    <li><a href="{{ route('customer-dashboard') }}" @auth wire:navigate.hover @else wire:navigate @endauth class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Dashboard Pelanggan</a></li>
                 </ul>
             </div>
 
@@ -37,12 +37,12 @@
             <div class="space-y-2">
                 <p class="font-display font-black text-sm uppercase tracking-wider text-black">Akses Internal</p>
                 <ul class="space-y-1 text-xs font-bold">
-                    <li><a href="{{ route('workstation') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Konsol Meja Kasir</a></li>
-                    <li><a href="{{ route('owner') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Panel Manajemen Owner</a></li>
+                    <li><a href="{{ route('workstation') }}" @if (auth()->check() && in_array(auth()->user()->role, ['owner', 'staff'], true)) wire:navigate.hover @else wire:navigate @endif class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Konsol Meja Kasir</a></li>
+                    <li><a href="{{ route('owner') }}" @if (auth()->check() && auth()->user()->role === 'owner') wire:navigate.hover @else wire:navigate @endif class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Panel Manajemen Owner</a></li>
                     @guest
-                        <li><a href="{{ route('login') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Masuk Akun</a></li>
+                        <li><a href="{{ route('login') }}" wire:navigate.hover class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Masuk Akun</a></li>
                     @else
-                        <li><a href="{{ route('profile') }}" class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Kelola Akun</a></li>
+                        <li><a href="{{ route('profile') }}" wire:navigate.hover class="text-stone-700 hover:text-black hover:underline min-h-[44px] inline-flex items-center gap-2 py-2"><x-lucide-arrow-right class="w-3.5 h-3.5 text-[#2D6A4F] shrink-0" /> Kelola Akun</a></li>
                     @endguest
                 </ul>
             </div>

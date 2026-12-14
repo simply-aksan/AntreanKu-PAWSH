@@ -6,6 +6,7 @@ use App\Concerns\NormalizesPhoneNumber;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\StaffProfile;
+use App\Services\PublicCatalogCache;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ class UserProfile extends Component
     public function mount()
     {
         if (! Auth::check()) {
-            return redirect()->route('login');
+            return $this->redirect(route('login'), navigate: true);
         }
 
         $user = Auth::user();
@@ -122,6 +123,7 @@ class UserProfile extends Component
                 'title' => $this->title,
                 'bio' => $this->bio !== '' ? $this->bio : null,
             ]);
+            app(PublicCatalogCache::class)->forgetCatalog();
         }
 
         $message = 'Data profil Anda berhasil disimpan.';
@@ -218,6 +220,7 @@ class UserProfile extends Component
             $user->staffProfile->update([
                 'avatar' => $storedAvatarValue,
             ]);
+            app(PublicCatalogCache::class)->forgetCatalog();
         }
 
         $freshUrl = $user->fresh()->avatar_url;
@@ -246,6 +249,7 @@ class UserProfile extends Component
             $user->staffProfile->update([
                 'avatar' => null,
             ]);
+            app(PublicCatalogCache::class)->forgetCatalog();
         }
 
         $message = 'Foto profil telah dihapus dan dikembalikan ke inisial nama.';
